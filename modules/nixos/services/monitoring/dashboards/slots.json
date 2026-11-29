@@ -11740,6 +11740,209 @@
     },
     {
       "id": 95,
+      "type": "bargauge",
+      "title": "Why autoplay stopped",
+      "description": "How autoplay runs ended, in every game that has it: done (all rounds played), win, loss and profit (the player's own limits), feature (a slot's feature started), player (stopped by hand), broke, jackpot, error, left (the game was closed).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 324
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sort_desc(sum by (what)(sum_over_time(slots_player_seen{user=~\"$user\",user!~\"$hide\",what=~\"app[.]autoplay_stop_.*\"}[$__range])))",
+          "legendFormat": "{{what}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "valueMode": "color",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 20,
+        "maxVizHeight": 22,
+        "minVizWidth": 8,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 14
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5794f2",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 96,
+      "type": "stat",
+      "title": "Autoplay summaries",
+      "description": "Runs that ended with the card that says how they went, in the time range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 324
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum(sum_over_time(slots_player_seen{user=~\"$user\",user!~\"$hide\",what=\"app.autoplay_summary\"}[$__range])) or vector(0)",
+          "legendFormat": "",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 36
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5794f2",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 97,
+      "type": "stat",
+      "title": "Banked from the card",
+      "description": "Taps on the summary card's \"Put it in the bank\", shown only after a run that ended up.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 324
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum(sum_over_time(slots_player_seen{user=~\"$user\",user!~\"$hide\",what=\"app.autoplay_bank\"}[$__range])) or vector(0)",
+          "legendFormat": "",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 36
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#b877d9",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 98,
       "type": "row",
       "title": "Beside the tables: tokens, the back room, the shop, the events",
       "collapsed": false,
@@ -11747,12 +11950,12 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 324
+        "y": 332
       },
       "panels": []
     },
     {
-      "id": 96,
+      "id": 99,
       "type": "text",
       "title": "",
       "transparent": true,
@@ -11760,7 +11963,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 325
+        "y": 333
       },
       "options": {
         "mode": "markdown",
@@ -11773,7 +11976,7 @@
       }
     },
     {
-      "id": 97,
+      "id": 100,
       "type": "stat",
       "title": "Tokens held",
       "description": "All players' tokens together.",
@@ -11785,7 +11988,7 @@
         "h": 4,
         "w": 4,
         "x": 0,
-        "y": 327
+        "y": 335
       },
       "targets": [
         {
@@ -11839,7 +12042,7 @@
       }
     },
     {
-      "id": 98,
+      "id": 101,
       "type": "stat",
       "title": "Tokens earned",
       "description": "In the dashboard's time range.",
@@ -11851,7 +12054,7 @@
         "h": 4,
         "w": 4,
         "x": 4,
-        "y": 327
+        "y": 335
       },
       "targets": [
         {
@@ -11906,7 +12109,7 @@
       }
     },
     {
-      "id": 99,
+      "id": 102,
       "type": "stat",
       "title": "Tokens spent",
       "description": "On the back room's chest and in the shop, in the dashboard's time range.",
@@ -11918,7 +12121,7 @@
         "h": 4,
         "w": 4,
         "x": 8,
-        "y": 327
+        "y": 335
       },
       "targets": [
         {
@@ -11973,7 +12176,7 @@
       }
     },
     {
-      "id": 100,
+      "id": 103,
       "type": "stat",
       "title": "Machines earning",
       "description": "Machines standing on back room floors right now.",
@@ -11985,7 +12188,7 @@
         "h": 4,
         "w": 4,
         "x": 12,
-        "y": 327
+        "y": 335
       },
       "targets": [
         {
@@ -12039,7 +12242,7 @@
       }
     },
     {
-      "id": 101,
+      "id": 104,
       "type": "stat",
       "title": "Bought in the shop",
       "description": "Cosmetics owned, for coins or tokens, by everyone together.",
@@ -12051,7 +12254,7 @@
         "h": 4,
         "w": 4,
         "x": 16,
-        "y": 327
+        "y": 335
       },
       "targets": [
         {
@@ -12105,7 +12308,7 @@
       }
     },
     {
-      "id": 102,
+      "id": 105,
       "type": "stat",
       "title": "Prestige stars",
       "description": "Stars held by everyone together.",
@@ -12117,7 +12320,7 @@
         "h": 4,
         "w": 4,
         "x": 20,
-        "y": 327
+        "y": 335
       },
       "targets": [
         {
@@ -12171,7 +12374,7 @@
       }
     },
     {
-      "id": 103,
+      "id": 106,
       "type": "timeseries",
       "title": "Tokens earned and spent",
       "description": "Earned above the line, by what for; spent below it.",
@@ -12183,7 +12386,7 @@
         "h": 10,
         "w": 16,
         "x": 0,
-        "y": 331
+        "y": 339
       },
       "targets": [
         {
@@ -12499,7 +12702,7 @@
       "interval": "5m"
     },
     {
-      "id": 104,
+      "id": 107,
       "type": "piechart",
       "title": "Where tokens come from",
       "description": "Tokens earned in the time range, by kind.",
@@ -12511,7 +12714,7 @@
         "h": 10,
         "w": 8,
         "x": 16,
-        "y": 331
+        "y": 339
       },
       "targets": [
         {
@@ -12792,7 +12995,7 @@
       }
     },
     {
-      "id": 105,
+      "id": 108,
       "type": "timeseries",
       "title": "Tokens held by everyone",
       "description": "When this only climbs, there is too little to spend tokens on.",
@@ -12804,7 +13007,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 341
+        "y": 349
       },
       "targets": [
         {
@@ -12895,7 +13098,7 @@
       }
     },
     {
-      "id": 106,
+      "id": 109,
       "type": "timeseries",
       "title": "Back rooms",
       "description": "What players have built with coins. A machine starts on level 1, so levels above the number of machines are levels that were bought.",
@@ -12907,7 +13110,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 341
+        "y": 349
       },
       "targets": [
         {
@@ -13027,7 +13230,7 @@
       }
     },
     {
-      "id": 107,
+      "id": 110,
       "type": "timeseries",
       "title": "Runner, chests and tips",
       "description": "The day's counts start again at midnight, the server's time.",
@@ -13039,7 +13242,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 341
+        "y": 349
       },
       "targets": [
         {
@@ -13198,7 +13401,7 @@
       }
     },
     {
-      "id": 108,
+      "id": 111,
       "type": "bargauge",
       "title": "Machines on the floors",
       "description": "Which games stand in back rooms right now.",
@@ -13210,7 +13413,7 @@
         "h": 10,
         "w": 8,
         "x": 0,
-        "y": 350
+        "y": 358
       },
       "targets": [
         {
@@ -13689,7 +13892,7 @@
       }
     },
     {
-      "id": 109,
+      "id": 112,
       "type": "timeseries",
       "title": "Coins from the back room",
       "description": "The machines take coins by the hour into the safe (at most 12,500 a floor), and the day's chest grows with the floor. None of it grows with betting. What was collected is under Where coins come from, as Back room takings.",
@@ -13701,7 +13904,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 350
+        "y": 358
       },
       "targets": [
         {
@@ -13830,7 +14033,7 @@
       }
     },
     {
-      "id": 110,
+      "id": 113,
       "type": "timeseries",
       "title": "High rollers",
       "description": "Floors a high roller visits today, the ones there now and not met yet, and the visits met. A visit lasts two hours; one not met is gone.",
@@ -13842,7 +14045,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 350
+        "y": 358
       },
       "targets": [
         {
@@ -13964,7 +14167,7 @@
       }
     },
     {
-      "id": 111,
+      "id": 114,
       "type": "bargauge",
       "title": "Back room takings by game",
       "description": "What the machines of each game take in coins an hour across all floors, before each floor's cap.",
@@ -13976,7 +14179,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 360
+        "y": 368
       },
       "targets": [
         {
@@ -14455,7 +14658,7 @@
       }
     },
     {
-      "id": 112,
+      "id": 115,
       "type": "timeseries",
       "title": "Shop sales",
       "description": "Cosmetics sold in each step. What they cost is under Where coins are spent and Tokens earned and spent.",
@@ -14467,7 +14670,7 @@
         "h": 10,
         "w": 8,
         "x": 8,
-        "y": 360
+        "y": 368
       },
       "targets": [
         {
@@ -14587,7 +14790,7 @@
       "interval": "5m"
     },
     {
-      "id": 113,
+      "id": 116,
       "type": "bargauge",
       "title": "What the shop has sold",
       "description": "How many players own each thing. What nobody owns is not listed: too dear, or not wanted.",
@@ -14599,7 +14802,7 @@
         "h": 10,
         "w": 8,
         "x": 16,
-        "y": 360
+        "y": 368
       },
       "targets": [
         {
@@ -14659,7 +14862,7 @@
       }
     },
     {
-      "id": 114,
+      "id": 117,
       "type": "timeseries",
       "title": "Daily seed and tournament",
       "description": "How many turn up. Both counts start again at local midnight: the tournament runs the whole day and counts whoever has spun in today's so far.",
@@ -14671,7 +14874,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 370
+        "y": 378
       },
       "targets": [
         {
@@ -14841,7 +15044,7 @@
       }
     },
     {
-      "id": 115,
+      "id": 118,
       "type": "timeseries",
       "title": "Shared goal",
       "description": "The week's meter against what it asks for: a tenth more than the week before managed, at least 1,500 and at most 10,000 rounds for each player then. Only rounds staked 1,000 coins or more count. Reached early every week, the target is too low.",
@@ -14853,7 +15056,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 370
+        "y": 378
       },
       "targets": [
         {
@@ -14971,7 +15174,7 @@
       }
     },
     {
-      "id": 116,
+      "id": 119,
       "type": "timeseries",
       "title": "Goal chests and bounties",
       "description": "This week's. Bounties that are never taken ask for too much; ones gone on Monday ask for too little.",
@@ -14983,7 +15186,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 370
+        "y": 378
       },
       "targets": [
         {
@@ -15092,7 +15295,7 @@
       }
     },
     {
-      "id": 117,
+      "id": 120,
       "type": "bargauge",
       "title": "Season: how far players have claimed",
       "description": "Players by the highest tier of the season's track they have claimed.",
@@ -15104,7 +15307,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 379
+        "y": 387
       },
       "targets": [
         {
@@ -15164,7 +15367,7 @@
       }
     },
     {
-      "id": 118,
+      "id": 121,
       "type": "bargauge",
       "title": "Mastery: ranks paid by game",
       "description": "Players paid for each rank on each game. Above Bronze a rank takes the game's feats (a big win, so many good wins), not rounds alone: games that stop at Bronze are ground at, not enjoyed.",
@@ -15176,7 +15379,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 379
+        "y": 387
       },
       "targets": [
         {
@@ -15236,7 +15439,7 @@
       }
     },
     {
-      "id": 119,
+      "id": 122,
       "type": "timeseries",
       "title": "Season, prestige and stickers",
       "description": "",
@@ -15248,7 +15451,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 379
+        "y": 387
       },
       "targets": [
         {
@@ -15368,7 +15571,7 @@
       }
     },
     {
-      "id": 120,
+      "id": 123,
       "type": "timeseries",
       "title": "The shop's weekly rotation",
       "description": "Three token-priced things are in the shop each week and leave on Monday. Sales that jump on Mondays mean the rotation is what gets tokens spent.",
@@ -15380,7 +15583,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 388
+        "y": 396
       },
       "targets": [
         {
@@ -15498,7 +15701,7 @@
       }
     },
     {
-      "id": 121,
+      "id": 124,
       "type": "timeseries",
       "title": "Crafting the missing ones",
       "description": "Pages a sticker short are what crafting is for: when they stay high while dust piles up, crafting costs too much or is not found.",
@@ -15510,7 +15713,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 388
+        "y": 396
       },
       "targets": [
         {
@@ -15619,7 +15822,7 @@
       }
     },
     {
-      "id": 122,
+      "id": 125,
       "type": "bargauge",
       "title": "Sticker trades",
       "description": "Every offer ever made, by how it ended; open ones are waiting.",
@@ -15631,7 +15834,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 388
+        "y": 396
       },
       "targets": [
         {
@@ -15691,7 +15894,7 @@
       }
     },
     {
-      "id": 123,
+      "id": 126,
       "type": "timeseries",
       "title": "First steps: how far new players get",
       "description": "New players on the three first steps. A step many reach and few claim is not seen; a chest that waits and is never opened is a player who did not come back.",
@@ -15703,7 +15906,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 397
+        "y": 405
       },
       "targets": [
         {
@@ -15876,7 +16079,7 @@
       }
     },
     {
-      "id": 124,
+      "id": 127,
       "type": "timeseries",
       "title": "Game of the day",
       "description": "The quiet game picked each day, with tokens for playing it. If its rounds do not rise above what the game gets on other days, the tokens are not worth the trip.",
@@ -15888,7 +16091,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 397
+        "y": 405
       },
       "targets": [
         {
@@ -15986,7 +16189,7 @@
       }
     },
     {
-      "id": 125,
+      "id": 128,
       "type": "bargauge",
       "title": "Tokens by player",
       "description": "",
@@ -15998,7 +16201,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 406
+        "y": 414
       },
       "targets": [
         {
@@ -16057,7 +16260,7 @@
       }
     },
     {
-      "id": 126,
+      "id": 129,
       "type": "bargauge",
       "title": "Prestige stars by player",
       "description": "",
@@ -16069,7 +16272,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 406
+        "y": 414
       },
       "targets": [
         {
@@ -16129,7 +16332,7 @@
       }
     },
     {
-      "id": 127,
+      "id": 130,
       "type": "timeseries",
       "title": "Playing together",
       "description": "Reactions on the feed's wins, records taken from someone else, and how often the feed, the weekly boards and the ghosts were opened (ghosts_passed: a run past yesterday's best). The opens count from the server's last start.",
@@ -16141,7 +16344,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 415
+        "y": 423
       },
       "targets": [
         {
@@ -16241,7 +16444,7 @@
       "interval": "5m"
     },
     {
-      "id": 128,
+      "id": 131,
       "type": "bargauge",
       "title": "Reactions by emoji",
       "description": "In the dashboard's time range.",
@@ -16253,7 +16456,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 415
+        "y": 423
       },
       "targets": [
         {
@@ -16313,7 +16516,7 @@
       }
     },
     {
-      "id": 129,
+      "id": 132,
       "type": "bargauge",
       "title": "Week's bests taken, by game",
       "description": "A round that took the week's best multiplier on its game from another player, from 10x up. Games where it never happens have nobody chasing them.",
@@ -16325,7 +16528,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 415
+        "y": 423
       },
       "targets": [
         {
@@ -16804,7 +17007,7 @@
       }
     },
     {
-      "id": 130,
+      "id": 133,
       "type": "row",
       "title": "Extras: gamble, rewards claimed, games in progress",
       "collapsed": true,
@@ -16812,11 +17015,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 424
+        "y": 432
       },
       "panels": [
         {
-          "id": 131,
+          "id": 134,
           "type": "timeseries",
           "title": "Gamble",
           "description": "Red or black after a win. A fair bet: the net should wander around zero.",
@@ -16828,7 +17031,7 @@
             "h": 9,
             "w": 12,
             "x": 0,
-            "y": 425
+            "y": 433
           },
           "targets": [
             {
@@ -16946,7 +17149,7 @@
           "interval": "5m"
         },
         {
-          "id": 132,
+          "id": 135,
           "type": "timeseries",
           "title": "Rewards claimed",
           "description": "",
@@ -16958,7 +17161,7 @@
             "h": 9,
             "w": 12,
             "x": 12,
-            "y": 425
+            "y": 433
           },
           "targets": [
             {
@@ -17417,7 +17620,7 @@
           "interval": "5m"
         },
         {
-          "id": 133,
+          "id": 136,
           "type": "bargauge",
           "title": "Coins handed out, by kind",
           "description": "",
@@ -17429,7 +17632,7 @@
             "h": 10,
             "w": 8,
             "x": 0,
-            "y": 434
+            "y": 442
           },
           "targets": [
             {
@@ -17869,7 +18072,7 @@
           }
         },
         {
-          "id": 134,
+          "id": 137,
           "type": "bargauge",
           "title": "Games in progress",
           "description": "Mines fields, hands, climbs and runs waiting for a player.",
@@ -17881,7 +18084,7 @@
             "h": 10,
             "w": 8,
             "x": 8,
-            "y": 434
+            "y": 442
           },
           "targets": [
             {
@@ -18359,7 +18562,7 @@
           }
         },
         {
-          "id": 135,
+          "id": 138,
           "type": "stat",
           "title": "Replays kept",
           "description": "Rounds big enough for the live feed, kept to be watched again.",
@@ -18371,7 +18574,7 @@
             "h": 10,
             "w": 4,
             "x": 16,
-            "y": 434
+            "y": 442
           },
           "targets": [
             {
@@ -18425,7 +18628,7 @@
           }
         },
         {
-          "id": 136,
+          "id": 139,
           "type": "stat",
           "title": "Richest player holds",
           "description": "",
@@ -18437,7 +18640,7 @@
             "h": 10,
             "w": 4,
             "x": 20,
-            "y": 434
+            "y": 442
           },
           "targets": [
             {
