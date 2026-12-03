@@ -122,6 +122,16 @@ in
       REQUESTS_ENABLED = "true";
       REQUEST_POLICY_DEFAULT_EBOOK = "download";
       REQUEST_POLICY_DEFAULT_AUDIOBOOK = "download";
+
+      # Anna's Archive (the direct_download source) is behind DDoS-Guard and
+      # currently answers the bypasser with its JS challenge, so searches there
+      # return nothing. Libgen has its own plain-HTTP catalogue search, which
+      # does work, so enable it and point it at the mirrors reachable from the
+      # VPN. The la/gl/vg mirrors fail over when one hits its database limit.
+      LIBGEN_SEARCH_ENABLED = "true";
+      LIBGEN_MIRROR_URLS = "https://libgen.li,https://libgen.la,https://libgen.gl,https://libgen.vg";
+      # Open the release modal on the source that actually has results.
+      DEFAULT_RELEASE_SOURCE = "libgen";
     };
   };
 
