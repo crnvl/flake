@@ -44,6 +44,8 @@ in
   };
   users.users.shelfmark = {
     group = "books";
+    # media: read completed Soulseek downloads from /var/lib/slskd/downloads.
+    extraGroups = [ "media" ];
     isSystemUser = true;
   };
   users.groups.books.gid = booksId;
@@ -123,15 +125,43 @@ in
       REQUEST_POLICY_DEFAULT_EBOOK = "download";
       REQUEST_POLICY_DEFAULT_AUDIOBOOK = "download";
 
-      # Anna's Archive (the direct_download source) is behind DDoS-Guard and
-      # currently answers the bypasser with its JS challenge, so searches there
-      # return nothing. Libgen has its own plain-HTTP catalogue search, which
-      # does work, so enable it and point it at the mirrors reachable from the
-      # VPN. The la/gl/vg mirrors fail over when one hits its database limit.
+      # Anna's Archive is behind DDoS-Guard and currently answers the bypasser
+      # with its JS challenge, so leave AA_MIRROR_URLS empty to skip it and let
+      # Direct Download use OceanofPDF (which byparr does clear).
+      DIRECT_DOWNLOAD_ENABLED = "true";
+      AA_MIRROR_URLS = "";
+      OCEANOFPDF_MIRROR_URLS = "https://oceanofpdf.com";
+
+      # Libgen has its own plain-HTTP catalogue search, which works without a
+      # bypasser. The la/gl/vg mirrors fail over when one hits its DB limit.
       LIBGEN_SEARCH_ENABLED = "true";
       LIBGEN_MIRROR_URLS = "https://libgen.li,https://libgen.la,https://libgen.gl,https://libgen.vg";
-      # Open the release modal on the source that actually has results.
+      # Open the release modal on the fast source first; Soulseek, IRC,
+      # Direct Download (OceanofPDF) and Prowlarr are available as tabs.
       DEFAULT_RELEASE_SOURCE = "libgen";
+
+      # PDF is off by default in Shelfmark, but many older/political texts only
+      # exist as PDF, and CWA imports them fine.
+      SUPPORTED_FORMATS = "epub,mobi,azw3,pdf,fb2,djvu,cbz,cbr";
+
+      # Soulseek via the slskd instance (media/slskd.nix), which runs in the
+      # same VPN namespace, so its API is on the namespace loopback. Both
+      # processes see /var/lib/slskd/downloads at the same path; slskd creates
+      # the per-download folders under "shelfmark/". The API key is injected
+      # from the slskd secret in ExecStart below.
+      SLSKD_ENABLED = "true";
+      SLSKD_URL = "http://127.0.0.1:5030";
+      SLSKD_ISOLATE_DOWNLOADS = "true";
+      SLSKD_DESTINATION_PREFIX = "shelfmark";
+      SLSKD_SEARCH_TIMEOUT = "20";
+
+      # IRC Highway #ebooks archive (TLS + outbound DCC over the VPN).
+      IRC_SERVER = "irc.irchighway.net";
+      IRC_PORT = "6697";
+      IRC_USE_TLS = "true";
+      IRC_CHANNEL = "ebooks";
+      IRC_NICK = "shimmers_books";
+      IRC_SEARCH_BOT = "search";
     };
   };
 
@@ -144,23 +174,31 @@ in
 
     serviceConfig = {
       # A fixed user in books (instead of the module's DynamicUser), with a
-      # group-writable umask, so CWA can take the files over.
+      # group-writable umask, so CWA can take the files over. PrivateUsers
+      # would unmap the supplementary media group needed for slskd downloads.
       DynamicUser = lib.mkForce false;
+      PrivateUsers = lib.mkForce false;
       User = "shelfmark";
       Group = "books";
       UMask = lib.mkForce "0002";
-      ReadWritePaths = [ ingestDir ];
+      ReadWritePaths = [
+        ingestDir
+        "/var/lib/slskd/downloads"
+      ];
       BindReadOnlyPaths = [ "${shelfmarkHosts}:/etc/hosts" ];
 
-      # Shelfmark has no *_FILE variables; the secret comes in via
-      # LoadCredential (read as root, so kanidm's copy is shared).
+      # Shelfmark has no *_FILE variables; the secrets come in via
+      # LoadCredential (read as root, so the other modules' copies are shared).
       LoadCredential = [
         "oidc-client-secret:${config.age.secrets.kanidm-oauth2-shelfmark-secret.path}"
+        "slskd-env:${config.age.secrets.slskd-env.path}"
       ];
       ExecStart = lib.mkForce (
         pkgs.writeShellScript "shelfmark-start" ''
           OIDC_CLIENT_SECRET="$(< "$CREDENTIALS_DIRECTORY/oidc-client-secret")"
           export OIDC_CLIENT_SECRET
+          SLSKD_API_KEY="$(${pkgs.gnused}/bin/sed -n 's/^SLSKD_API_KEY=//p' "$CREDENTIALS_DIRECTORY/slskd-env")"
+          export SLSKD_API_KEY
           exec ${lib.getExe config.services.shelfmark.package} \
             -b ${vpnAddress}:${toString shelfmarkPort}
         ''
