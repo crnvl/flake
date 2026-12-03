@@ -15,6 +15,8 @@ let
       "kanidm-oauth2-aurral-secret"
       "kanidm-oauth2-infer-secret"
       "kanidm-oauth2-slots-secret"
+      "kanidm-oauth2-kavita-secret"
+      "kavita-token-key"
       "aurral-env"
       "kanidm-oauth2-navidrome-secret"
       "oauth2-proxy-cookie-secret"

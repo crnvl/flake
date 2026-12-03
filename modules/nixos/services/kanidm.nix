@@ -98,6 +98,10 @@ in
         lily_git_users = { };
         aurral_users = { };
         navidrome_users = { };
+        # books.shimme.rs (Kavita). Users get to read the "Books" library,
+        # admins everything plus Kavita's admin settings.
+        kavita_users = { };
+        kavita_admins = { };
         # infer.shimme.rs: members may sign in and get API keys (they spend
         # the shared Runpod allowance); admins also get the admin page.
         infer_users = { };
@@ -126,6 +130,8 @@ in
             "navidrome_users"
             "infer_users"
             "infer_admins"
+            "kavita_users"
+            "kavita_admins"
           ];
         };
 
@@ -437,6 +443,41 @@ in
             "profile"
             "email"
           ];
+        };
+
+        # Kavita (modules/nixos/services/kavita.nix) sends an S256 PKCE
+        # challenge, so PKCE stays enforced. With "Sync user settings" on,
+        # Kavita takes roles and library access from kavita_roles on every
+        # login: "Login" lets an account be created at all, "library-<name>"
+        # grants that library (by its name in Kavita), and "Admin" grants
+        # every library. Kavita's OIDC settings: Roles claim = kavita_roles,
+        # roles prefix empty, provision accounts and sync user settings on.
+        kavita = {
+          displayName = "kavita";
+          imageFile = ./kanidm-logos/kavita.svg;
+          originUrl = "https://books.shimme.rs/signin-oidc";
+          originLanding = "https://books.shimme.rs";
+          basicSecretFile = config.age.secrets.kanidm-oauth2-kavita-secret.path;
+          preferShortUsername = true;
+
+          scopeMaps.kavita_users = [
+            "openid"
+            "profile"
+            "email"
+          ];
+
+          claimMaps.kavita_roles = {
+            joinType = "array";
+            valuesByGroup = {
+              kavita_users = [
+                "Login"
+                "Download"
+                "Bookmark"
+                "library-Books"
+              ];
+              kavita_admins = [ "Admin" ];
+            };
+          };
         };
 
         # infer (modules/nixos/services/infer.nix) sends an S256 PKCE

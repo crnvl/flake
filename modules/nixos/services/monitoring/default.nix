@@ -33,6 +33,8 @@ let
     # (with an auth error body) only if navidrome itself is up.
     "Music" = "https://music.shimme.rs/rest/ping.view";
     "Aurral" = "https://aurral.shimme.rs";
+    # Answers without signing in.
+    "Books" = "https://books.shimme.rs/api/health";
     "Shift" = "https://shift.shimme.rs";
     "Share" = "https://share.shimme.rs";
     # The portal/API process only; never touches (or wakes) the paid GPU.

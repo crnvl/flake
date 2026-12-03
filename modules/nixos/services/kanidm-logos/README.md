@@ -12,6 +12,7 @@ Icons uploaded as `imageFile` for the OAuth2 resource servers listed on
 | `forgejo.svg` | git.lily.pizza (Forgejo) | [selfh.st/icons](https://github.com/selfhst/icons) |
 | `grafana.svg` | Grafana | [selfh.st/icons](https://github.com/selfhst/icons) |
 | `aurral.svg` | Aurral | [selfh.st/icons](https://github.com/selfhst/icons) |
+| `kavita.svg` | Kavita | [selfh.st/icons](https://github.com/selfhst/icons) |
 | `catshift.svg` | catshift | Cat glyph from [Lucide](https://lucide.dev) (ISC), tile drawn locally |
 | `infer.svg` | infer | Chip glyph and tile drawn locally |
 | `slots.svg` | slots | Seven and tile drawn locally |
