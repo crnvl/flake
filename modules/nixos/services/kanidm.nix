@@ -214,6 +214,7 @@ in
           mailAddresses = [ "hurensohn@shimme.rs" ];
           groups = [
             "jellyfin_users"
+            "infer_users"
           ];
         };
 
@@ -258,6 +259,8 @@ in
           groups = [
             "jellyfin_users"
             "nextcloud_users"
+            "aurral_users"
+            "navidrome_users"
           ];
         };
 
