@@ -12,7 +12,7 @@
     ../../modules/nixos/services/monitoring
     ../../modules/nixos/services/jellyfin.nix
     ../../modules/nixos/services/navidrome.nix
-    ../../modules/nixos/services/kavita.nix
+    ../../modules/nixos/services/books.nix
 
     ../../modules/nixos/services/transmission.nix
     ../../modules/nixos/services/qbittorrent.nix

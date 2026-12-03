@@ -98,10 +98,11 @@ in
         lily_git_users = { };
         aurral_users = { };
         navidrome_users = { };
-        # books.shimme.rs (Kavita). Users get to read the "Books" library,
-        # admins everything plus Kavita's admin settings.
-        kavita_users = { };
-        kavita_admins = { };
+        # books.shimme.rs: Calibre-Web Automated (reading) and Shelfmark
+        # (finding and downloading, under /shelfmark/). books_admins get the
+        # admin role in both.
+        books_users = { };
+        books_admins = { };
         # infer.shimme.rs: members may sign in and get API keys (they spend
         # the shared Runpod allowance); admins also get the admin page.
         infer_users = { };
@@ -130,8 +131,8 @@ in
             "navidrome_users"
             "infer_users"
             "infer_admins"
-            "kavita_users"
-            "kavita_admins"
+            "books_users"
+            "books_admins"
           ];
         };
 
@@ -445,39 +446,43 @@ in
           ];
         };
 
-        # Kavita (modules/nixos/services/kavita.nix) sends an S256 PKCE
-        # challenge, so PKCE stays enforced. With "Sync user settings" on,
-        # Kavita takes roles and library access from kavita_roles on every
-        # login: "Login" lets an account be created at all, "library-<name>"
-        # grants that library (by its name in Kavita), and "Admin" grants
-        # every library. Kavita's OIDC settings: Roles claim = kavita_roles,
-        # roles prefix empty, provision accounts and sync user settings on.
-        kavita = {
-          displayName = "kavita";
-          imageFile = ./kanidm-logos/kavita.svg;
-          originUrl = "https://books.shimme.rs/signin-oidc";
+        # Calibre-Web Automated (modules/nixos/services/books.nix). Its generic
+        # OAuth login sends no PKCE challenge. Admin rights follow the groups
+        # claim (books_admins@id.shimme.rs) on every login.
+        books = {
+          displayName = "books";
+          imageFile = ./kanidm-logos/calibre-web.svg;
+          originUrl = "https://books.shimme.rs/login/generic/authorized";
           originLanding = "https://books.shimme.rs";
-          basicSecretFile = config.age.secrets.kanidm-oauth2-kavita-secret.path;
+          basicSecretFile = config.age.secrets.kanidm-oauth2-books-secret.path;
+          allowInsecureClientDisablePkce = true;
           preferShortUsername = true;
 
-          scopeMaps.kavita_users = [
+          scopeMaps.books_users = [
             "openid"
             "profile"
             "email"
+            "groups"
           ];
+        };
 
-          claimMaps.kavita_roles = {
-            joinType = "array";
-            valuesByGroup = {
-              kavita_users = [
-                "Login"
-                "Download"
-                "Bookmark"
-                "library-Books"
-              ];
-              kavita_admins = [ "Admin" ];
-            };
-          };
+        # Shelfmark (modules/nixos/services/books.nix) sends an S256 PKCE
+        # challenge, so PKCE stays enforced. Admin rights follow the groups
+        # claim, like books above.
+        shelfmark = {
+          displayName = "shelfmark";
+          imageFile = ./kanidm-logos/shelfmark.svg;
+          originUrl = "https://books.shimme.rs/shelfmark/api/auth/oidc/callback";
+          originLanding = "https://books.shimme.rs/shelfmark/";
+          basicSecretFile = config.age.secrets.kanidm-oauth2-shelfmark-secret.path;
+          preferShortUsername = true;
+
+          scopeMaps.books_users = [
+            "openid"
+            "profile"
+            "email"
+            "groups"
+          ];
         };
 
         # infer (modules/nixos/services/infer.nix) sends an S256 PKCE
