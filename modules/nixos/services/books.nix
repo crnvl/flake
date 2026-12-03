@@ -115,6 +115,13 @@ in
       OIDC_BUTTON_LABEL = "Sign in with shimme.rs";
       DISABLE_LOCAL_AUTH = "true";
       OIDC_AUTO_REDIRECT = "true";
+
+      # Requests stay on, but the policy for both content types is Download:
+      # Shelfmark treats them as already approved instead of queueing them for
+      # an admin. Set here, so per-user overrides can only be more restrictive.
+      REQUESTS_ENABLED = "true";
+      REQUEST_POLICY_DEFAULT_EBOOK = "download";
+      REQUEST_POLICY_DEFAULT_AUDIOBOOK = "download";
     };
   };
 
