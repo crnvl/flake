@@ -141,6 +141,7 @@ in
           mailAddresses = [ "jil@shimme.rs" ];
           groups = [
             "jellyfin_users"
+            "vaultwarden_users"
           ];
         };
 
