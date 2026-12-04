@@ -336,6 +336,14 @@ in
             "jellyfin_users"
           ];
         };
+
+        leo = {
+          displayName = "leo";
+          mailAddresses = [ "leo@shimme.rs" ];
+          groups = [
+            "jellyfin_users"
+          ];
+        };
       };
 
       # Icons shown in the Kanidm app list; see ./kanidm-logos.
