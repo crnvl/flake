@@ -261,6 +261,8 @@ in
             "nextcloud_users"
             "aurral_users"
             "navidrome_users"
+            "books_users"
+            "books_admins"
           ];
         };
 
