@@ -7572,13 +7572,13 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum(sum_over_time(slots_race_bets{}[$__interval] offset -$__interval))",
+          "expr": "sum(sum_over_time(slots_horse_bets{}[$__interval] offset -$__interval))",
           "legendFormat": "bets",
           "instant": false,
           "range": true
         },
         {
-          "refId": "A",
+          "refId": "B",
           "datasource": {
             "type": "prometheus",
             "uid": "victoriametrics"
@@ -7682,7 +7682,7 @@
           "range": true
         },
         {
-          "refId": "A",
+          "refId": "B",
           "datasource": {
             "type": "prometheus",
             "uid": "victoriametrics"
@@ -8892,7 +8892,7 @@
           "range": true
         },
         {
-          "refId": "A",
+          "refId": "B",
           "datasource": {
             "type": "prometheus",
             "uid": "victoriametrics"
