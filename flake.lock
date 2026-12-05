@@ -552,11 +552,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796457662,
-        "narHash": "sha256-0mjbGUXMBY7vWxbMwHT8PP2RXHTt9OODUrYN/c6mIuE=",
+        "lastModified": 1796477608,
+        "narHash": "sha256-4Dm/EikNxmSHcHGe3ychZppahsEaW42Js34Cwh8iCMM=",
         "ref": "refs/heads/main",
-        "rev": "7365b75f471c723a7915e8c6003a791c9f927481",
-        "revCount": 96,
+        "rev": "0097a400b29862e8e0452ca47b28e9830afc46ce",
+        "revCount": 97,
         "type": "git",
         "url": "ssh://git@git-gay-slots/67/gambling"
       },
