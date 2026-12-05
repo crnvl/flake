@@ -347,6 +347,14 @@ in
             "jellyfin_users"
           ];
         };
+
+        desmetraumadoll = {
+          displayName = "desmetraumadoll";
+          mailAddresses = [ "desmetraumadoll@shimme.rs" ];
+          groups = [
+            "jellyfin_users"
+          ];
+        };
       };
 
       # Icons shown in the Kanidm app list; see ./kanidm-logos.
