@@ -355,6 +355,14 @@ in
             "jellyfin_users"
           ];
         };
+
+        emily = {
+          displayName = "emily";
+          mailAddresses = [ "emily@shimme.rs" ];
+          groups = [
+            "jellyfin_users"
+          ];
+        };
       };
 
       # Icons shown in the Kanidm app list; see ./kanidm-logos.
