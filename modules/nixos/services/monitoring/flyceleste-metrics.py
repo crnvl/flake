@@ -28,7 +28,8 @@ IT_RE = re.compile(
     r"(?: ret (?P<ret>[+-][\d.]+) \((?P<eps>\d+) eps\) \|)?"
     r" frontier (?P<front>\S+): solo (?P<solo>[\d.]+) \| (?P<secs>\d+)s"
     r"(?: \((?P<phases>[^)]*)\))?(?: t=(?P<t>\d+))?")
-HEADS = {"mx": "left_right", "my": "up_down", "jump": "jump", "dash": "dash", "grab": "grab"}
+HEADS = {"mx": "left_right", "my": "up_down", "jump": "jump", "dash": "dash", "grab": "grab",
+         "move": "move"}  # move: the chunked-move fly picks one of the tutor's 4-frame moves
 
 
 def esc(v):
