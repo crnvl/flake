@@ -123,6 +123,7 @@ in
   imports = [
     ./oura.nix
     ./location.nix
+    ./flyceleste.nix
   ];
 
   # Shared with kanidm (owner) and grafana (group) for the OIDC client.
