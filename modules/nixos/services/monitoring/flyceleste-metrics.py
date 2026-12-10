@@ -37,18 +37,26 @@ def esc(v):
 
 
 def parse_log(path):
-    records, solo_all = [], None
+    records, solo_all, prog_all = [], None, None
+
+    def per_room(line):
+        out = {}
+        for kv in line.split(":", 1)[1].split():
+            room, _, pct = kv.partition("=")
+            try:
+                out[room] = float(pct.rstrip("%")) / 100.0
+            except ValueError:
+                pass
+        return out
+
     with open(path, errors="replace") as fh:
         for line in fh:
             line = line.strip()
             if line.startswith("solo by room:"):
-                solo_all = {}
-                for kv in line.split(":", 1)[1].split():
-                    room, _, pct = kv.partition("=")
-                    try:
-                        solo_all[room] = float(pct.rstrip("%")) / 100.0
-                    except ValueError:
-                        pass
+                solo_all = per_room(line)
+                continue
+            if line.startswith("progress by room:"):
+                prog_all = per_room(line)
                 continue
             m = IT_RE.match(line)
             if not m:
@@ -61,6 +69,7 @@ def parse_log(path):
                 "acc": {}, "ret": float(g["ret"]) if g["ret"] else None,
                 "front": g["front"], "solo": float(g["solo"]), "secs": int(g["secs"]),
                 "phases": {}, "t": int(g["t"]) if g["t"] else None, "solo_all": solo_all,
+                "prog_all": prog_all,
             }
             for kv in g["acc"].split():
                 k, _, v = kv.partition("=")
@@ -71,7 +80,7 @@ def parse_log(path):
                 if len(bits) == 2 and bits[1].isdigit():
                     rec["phases"][bits[0]] = int(bits[1])
             records.append(rec)
-            solo_all = None
+            solo_all = prog_all = None
     return records
 
 
@@ -114,6 +123,8 @@ def lines_for(records, route):
             add("flyceleste_phase_seconds", v, ts, phase=phase)
         for room, v in (rec["solo_all"] or {}).items():
             add("flyceleste_room_solo", v, ts, room=room, slot=f"{idx.get(room, 99):02d}")
+        for room, v in (rec["prog_all"] or {}).items():
+            add("flyceleste_room_progress", v, ts, room=room, slot=f"{idx.get(room, 99):02d}")
     return out
 
 
