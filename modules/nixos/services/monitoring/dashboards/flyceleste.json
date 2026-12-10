@@ -737,6 +737,170 @@
     },
     {
       "id": 13,
+      "type": "status-history",
+      "title": "How far along each room, alone",
+      "description": "Average share of the room's route the fly covers in its solo attempts (a clear counts as 100%). Moves before clears do: it shows learning in rooms that are not cleared yet.",
+      "gridPos": {
+        "h": 12,
+        "w": 16,
+        "x": 0,
+        "y": 27
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "last_over_time(flyceleste_room_progress[20m])",
+          "legendFormat": "{{slot}} {{room}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "showValue": "never",
+        "rowHeight": 0.85,
+        "colWidth": 0.95,
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "dark-red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.25
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 0.9
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {}
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "bargauge",
+      "title": "Route covered, latest check",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 16,
+        "y": 27
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "last_over_time(flyceleste_room_progress[2h])",
+          "legendFormat": "{{slot}} {{room}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "valueMode": "color",
+        "namePlacement": "left",
+        "sizing": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "dark-red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.25
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 0.9
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Field"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
       "type": "row",
       "title": "Learning",
       "collapsed": false,
@@ -744,12 +908,12 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 27
+        "y": 39
       },
       "panels": []
     },
     {
-      "id": 14,
+      "id": 16,
       "type": "timeseries",
       "title": "Agreement with the tutor",
       "description": "Share of frames, on states the fly itself visited, where each motor head pressed what the tutor would.",
@@ -757,7 +921,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 28
+        "y": 40
       },
       "datasource": {
         "type": "prometheus",
@@ -813,7 +977,7 @@
       }
     },
     {
-      "id": 15,
+      "id": 17,
       "type": "timeseries",
       "title": "Imitation loss",
       "description": "",
@@ -821,7 +985,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 28
+        "y": 40
       },
       "datasource": {
         "type": "prometheus",
@@ -876,7 +1040,7 @@
       }
     },
     {
-      "id": 16,
+      "id": 18,
       "type": "timeseries",
       "title": "Mean episode return",
       "description": "+1 for reaching the exit; failures score between -1 and -0.4 by route progress.",
@@ -884,7 +1048,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 28
+        "y": 40
       },
       "datasource": {
         "type": "prometheus",
@@ -939,7 +1103,7 @@
       }
     },
     {
-      "id": 17,
+      "id": 19,
       "type": "row",
       "title": "Machinery",
       "collapsed": false,
@@ -947,12 +1111,12 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 36
+        "y": 48
       },
       "panels": []
     },
     {
-      "id": 18,
+      "id": 20,
       "type": "timeseries",
       "title": "Time per iteration",
       "description": "play = flies playing episodes, fit = training the motor readout, eval = solo checks (every 5th iteration covers all rooms).",
@@ -960,7 +1124,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 37
+        "y": 49
       },
       "datasource": {
         "type": "prometheus",
@@ -1015,7 +1179,7 @@
       }
     },
     {
-      "id": 19,
+      "id": 21,
       "type": "timeseries",
       "title": "Training examples per iteration",
       "description": "",
@@ -1023,7 +1187,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 37
+        "y": 49
       },
       "datasource": {
         "type": "prometheus",
@@ -1089,14 +1253,14 @@
       }
     },
     {
-      "id": 20,
+      "id": 22,
       "type": "bargauge",
       "title": "Deaths per room in the real game",
       "gridPos": {
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 37
+        "y": 49
       },
       "datasource": {
         "type": "prometheus",
