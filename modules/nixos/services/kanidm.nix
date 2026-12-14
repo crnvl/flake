@@ -363,6 +363,14 @@ in
             "jellyfin_users"
           ];
         };
+
+        kira = {
+          displayName = "kira";
+          mailAddresses = [ "kira@shimme.rs" ];
+          groups = [
+            "jellyfin_users"
+          ];
+        };
       };
 
       # Icons shown in the Kanidm app list; see ./kanidm-logos.
