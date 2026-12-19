@@ -164,7 +164,7 @@ in
       environment = env;
       serviceConfig = common // {
         WorkingDirectory = dir;
-        ExecStart = "${python}/bin/python -u ${dir}/scripts/tv_server.py --root ${dir} --listen ${listen} --display ${display} --sink flytv --ffmpeg ${pkgs.ffmpeg}/bin/ffmpeg";
+        ExecStart = "${python}/bin/python -u ${dir}/scripts/tv_server.py --root ${dir} --listen ${listen} --display ${display} --sink flytv --ffmpeg ${pkgs.ffmpeg-full}/bin/ffmpeg";
       };
     };
 
