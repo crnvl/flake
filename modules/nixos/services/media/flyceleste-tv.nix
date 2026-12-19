@@ -8,7 +8,7 @@
 # looping the furthest chapter the trainer already trains on (from its start
 # up to the last room learned) and hot-reloading the brain as training goes.
 # scripts/tv_server.py serves the M3U, an XMLTV guide that says how far the
-# fly gets, the logo/banner and the live H.264/AAC MPEG-TS on 127.0.0.1:8742;
+# fly gets, the logo/banner and the live H.264/AAC MPEG-TS on 127.0.0.1:8745;
 # ffmpeg only runs while someone watches.  The tuner and the guide are added
 # to Jellyfin's Live TV config automatically (before Jellyfin starts).
 #
@@ -27,7 +27,7 @@ let
   dir = "/home/aleph/flyceleste";
   display = ":77";
   pulse = "/run/flyceleste-tv/pulse.sock";
-  listen = "127.0.0.1:8742";
+  listen = "127.0.0.1:8745";
 
   python = pkgs.python3.withPackages (ps: with ps; [ numpy scipy pillow ]);
 
@@ -51,6 +51,11 @@ let
   registerTv = pkgs.writeShellScript "jellyfin-flyceleste-tv" ''
     set -eu
     [ -e ${livetv} ] || exit 0
+    # drop entries of ours that point elsewhere (an earlier port)
+    ${xml} ed -L \
+      -d "//TunerHostInfo[Id='8f1e2a0b5c3d4e6f9a7b0c1d2e3f4a5b' and Url!='http://${listen}/flyceleste.m3u']" \
+      -d "//ListingsProviderInfo[Id='3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f' and Path!='http://${listen}/epg.xml']" \
+      ${livetv}
     if ! ${xml} sel -t -v "count(//TunerHostInfo[Url='http://${listen}/flyceleste.m3u'])" ${livetv} | grep -qx 1; then
       ${xml} ed -L \
         -s "/LiveTvOptions/TunerHosts" -t elem -n TunerHostInfo -v "" \
