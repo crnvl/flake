@@ -40,6 +40,7 @@
     ../../modules/nixos/services/media/tunarr.nix
     ../../modules/nixos/services/media/decluttarr.nix
     ../../modules/nixos/services/media/haiku-tv.nix
+    ../../modules/nixos/services/media/flyceleste-tv.nix
     # Webcam -> Jellyfin Live TV; disabled for now, re-enable together with
     # hosts/corridors/webcam.nix.
     # ../../modules/nixos/services/media/webcam-livetv.nix
