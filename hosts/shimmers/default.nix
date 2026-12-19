@@ -10,6 +10,7 @@
     ../../modules/nixos/services/nginx.nix
     ../../modules/nixos/services/kanidm.nix
     ../../modules/nixos/services/monitoring
+    ../../modules/nixos/services/flyceleste-train.nix
     ../../modules/nixos/services/jellyfin.nix
     ../../modules/nixos/services/navidrome.nix
     ../../modules/nixos/services/books.nix
