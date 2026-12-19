@@ -125,7 +125,7 @@ in
       serviceConfig = common // {
         RuntimeDirectory = "flyceleste-tv-steam";
         # the Steam runtime needs a D-Bus session bus
-        ExecStart = "${pkgs.dbus}/bin/dbus-run-session -- ${config.programs.steam.package}/bin/steam -silent";
+        ExecStart = "${pkgs.dbus}/bin/dbus-run-session --dbus-daemon=${pkgs.dbus}/bin/dbus-daemon -- ${config.programs.steam.package}/bin/steam -silent";
         RestartSec = "60s";
       };
     };
