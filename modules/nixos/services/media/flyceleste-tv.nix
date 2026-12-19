@@ -121,9 +121,11 @@ in
       after = [ "flyceleste-tv-display.service" "flyceleste-tv-audio.service" "network-online.target" ];
       requires = [ "flyceleste-tv-display.service" "flyceleste-tv-audio.service" ];
       wants = [ "network-online.target" ];
-      environment = env;
+      environment = env // { XDG_RUNTIME_DIR = "/run/flyceleste-tv-steam"; };
       serviceConfig = common // {
-        ExecStart = "${config.programs.steam.package}/bin/steam -silent";
+        RuntimeDirectory = "flyceleste-tv-steam";
+        # the Steam runtime needs a D-Bus session bus
+        ExecStart = "${pkgs.dbus}/bin/dbus-run-session -- ${config.programs.steam.package}/bin/steam -silent";
         RestartSec = "60s";
       };
     };
