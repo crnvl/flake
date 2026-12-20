@@ -4,9 +4,11 @@
 # A complete larval fruit-fly brain (the connectome trained in ~/flyceleste
 # by flyceleste-train) plays the real game here: Celeste + Everest + the
 # FlyCeleste mod run on a virtual X display (:77, 1280x720) with their sound
-# on a PulseAudio null sink; the fly's brain server runs in "ceiling" mode,
-# looping the furthest chapter the trainer already trains on (from its start
-# up to the last room learned) and hot-reloading the brain as training goes.
+# on a PulseAudio null sink; the fly's brain server plays the game from the
+# very start through every room the trainer already trains on, in order, and
+# then starts over (rooms it has not learned send it back to the start), so
+# the run grows with training until it is the whole game, start to finish.
+# The brain is hot-reloaded as training goes.
 # scripts/tv_server.py serves the M3U, an XMLTV guide that says how far the
 # fly gets, the logo/banner and the live H.264/AAC MPEG-TS on 127.0.0.1:8745;
 # ffmpeg only runs while someone watches.  The tuner and the guide are added
@@ -131,13 +133,13 @@ in
     };
 
     flyceleste-tv-brain = {
-      description = "Fruit Fly TV: the fly's brain (skill-ceiling mode)";
+      description = "Fruit Fly TV: the fly's brain (learned route from the start, on repeat)";
       wantedBy = [ "multi-user.target" ];
       path = [ pkgs.gcc ];
       environment = { PYTHONPATH = dir; OMP_NUM_THREADS = "1"; };
       serviceConfig = common // {
         WorkingDirectory = dir;
-        ExecStart = "${python}/bin/python -u -m flyceleste.server --brain runs/fly/brain.json --live runs/tv/brain_live.json --port 6917 --mode ceiling --temperature 0.2";
+        ExecStart = "${python}/bin/python -u -m flyceleste.server --brain runs/fly/brain.json --live runs/tv/brain_live.json --port 6917 --mode route --temperature 0.2";
       };
     };
 
