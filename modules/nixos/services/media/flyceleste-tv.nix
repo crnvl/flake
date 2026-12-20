@@ -27,12 +27,20 @@
 #   sudo systemctl start flyceleste-tv-vnc      # VNC of :78, localhost only
 #   connect a VNC viewer to 127.0.0.1:5977, sign in to Steam ("remember me")
 #   sudo systemctl stop flyceleste-tv-vnc
+#
+# Real-game checks of the simulator (scripts/tv_check.sh, replay_check.py)
+# never touch the channel: they drive a second, never-streamed Celeste
+# (flyceleste-check-game: ~/flyceleste/checkgame with its own mod build in
+# ~/flyceleste/mod-check, saves on port 6918, display :79, no sound, on the
+# training cores) that tv_check.sh starts on demand and that stops itself
+# after 30 idle minutes.
 { config, lib, pkgs, ... }:
 
 let
   dir = "/home/aleph/flyceleste";
   display = ":77";        # the game, and only the game: this is what is streamed
   steamDisplay = ":78";   # Steam's windows; never streamed
+  checkDisplay = ":79";   # the real-game check instance; never streamed
   pulse = "/run/flyceleste-tv/pulse.sock";
   listen = "127.0.0.1:8745";
   # the game (software-rendered, llvmpipe) and the brain it waits on every
@@ -111,6 +119,16 @@ let
     done
   '';
 
+  # stop the check game once no check ran for 30 minutes
+  checkIdle = pkgs.writeShellScript "flyceleste-check-idle" ''
+    export PATH=${lib.makeBinPath [ pkgs.procps pkgs.findutils pkgs.coreutils pkgs.systemd ]}
+    systemctl -q is-active flyceleste-check-game || exit 0
+    pgrep -f "[r]eplay_check.py" >/dev/null && exit 0
+    stamp=${dir}/runs/replay/.last-check
+    [ -e "$stamp" ] && [ -n "$(find "$stamp" -mmin -30)" ] && exit 0
+    systemctl stop flyceleste-check-game
+  '';
+
   # start Steam in offline mode, without the "going offline" question
   steamOffline = pkgs.writeShellScript "flyceleste-tv-steam-offline" ''
     f=/home/aleph/.local/share/Steam/config/loginusers.vdf
@@ -122,6 +140,11 @@ let
 in
 {
   programs.steam.enable = true;
+
+  systemd.timers.flyceleste-check-idle = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnBootSec = "10min"; OnUnitActiveSec = "10min"; };
+  };
 
   systemd.services = {
     flyceleste-tv-display = {
@@ -231,6 +254,42 @@ in
         Restart = "no";
         ExecStart = "${pkgs.x11vnc}/bin/x11vnc -display ${steamDisplay} -localhost -rfbport 5977 -forever -shared -nopw";
       };
+    };
+
+    flyceleste-check-display = {
+      description = "Fly real-game checks: virtual display (never streamed)";
+      bindsTo = [ "flyceleste-check-game.service" ];
+      serviceConfig = common // {
+        Restart = "on-failure";
+        AllowedCPUs = otherCpus;
+        ExecStart = "${pkgs.xorg.xorgserver}/bin/Xvfb ${checkDisplay} -screen 0 1280x720x24 -nolisten tcp";
+      };
+    };
+
+    # started by scripts/tv_check.sh, stopped by flyceleste-check-idle
+    flyceleste-check-game = {
+      description = "Fly real-game checks: a second Celeste, off the channel";
+      after = [ "flyceleste-check-display.service" "flyceleste-tv-steam.service" ];
+      requires = [ "flyceleste-check-display.service" ];
+      environment = {
+        DISPLAY = checkDisplay;
+        HOME = "/home/aleph";
+        EVEREST_SAVEPATH = "${dir}/check/saves";
+        SDL_AUDIODRIVER = "dummy";
+        LP_NUM_THREADS = "4";
+      };
+      serviceConfig = common // {
+        Restart = "on-failure";
+        Nice = 10;
+        AllowedCPUs = otherCpus;
+        WorkingDirectory = "${dir}/checkgame";
+        ExecStart = "${pkgs.steam-run}/bin/steam-run ./Celeste";
+      };
+    };
+
+    flyceleste-check-idle = {
+      description = "Fly real-game checks: stop the check game when idle";
+      serviceConfig = { Type = "oneshot"; ExecStart = "${checkIdle}"; };
     };
 
     jellyfin.serviceConfig.ExecStartPre = lib.mkAfter [ "${registerTv}" ];
