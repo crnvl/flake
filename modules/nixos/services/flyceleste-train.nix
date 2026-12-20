@@ -42,6 +42,10 @@ in
 
       # at most 75% of shimmers: 16 cores -> 12, 30 GiB -> 22 GiB
       CPUQuota = "1200%";
+      # cores 12-15 belong to the Fruit Fly TV game and brain (flyceleste-tv):
+      # the game renders on the CPU in lockstep with the brain, and sharing
+      # cores with training made it run at ~35 instead of 60 fps
+      AllowedCPUs = "0-11";
       MemoryHigh = "21G";
       MemoryMax = "22G";
       Nice = 15;

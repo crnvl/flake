@@ -35,6 +35,10 @@ let
   steamDisplay = ":78";   # Steam's windows; never streamed
   pulse = "/run/flyceleste-tv/pulse.sock";
   listen = "127.0.0.1:8745";
+  # the game (software-rendered, llvmpipe) and the brain it waits on every
+  # frame get cores of their own; training is kept on the others
+  tvCpus = "12-15";
+  otherCpus = "0-11";
 
   python = pkgs.python3.withPackages (ps: with ps; [ numpy scipy pillow ]);
 
@@ -185,6 +189,7 @@ in
       serviceConfig = common // {
         WorkingDirectory = dir;
         ExecStart = "${python}/bin/python -u -m flyceleste.server --brain runs/fly/brain.json --live runs/tv/brain_live.json --port 6917 --mode route --temperature 0.2";
+        AllowedCPUs = tvCpus;
       };
     };
 
@@ -196,11 +201,13 @@ in
       environment = env // {
         EVEREST_SAVEPATH = "${dir}/tv/saves";
         SDL_AUDIODRIVER = "pulse";
+        LP_NUM_THREADS = "4";   # llvmpipe render threads = its cores
       };
       serviceConfig = common // {
         WorkingDirectory = "${dir}/game";
         ExecStartPre = "${pkgs.coreutils}/bin/sleep 20";   # let Steam come up
         ExecStart = "${pkgs.steam-run}/bin/steam-run ./Celeste";
+        AllowedCPUs = tvCpus;
         RestartSec = "30s";
       };
     };
@@ -212,6 +219,7 @@ in
       serviceConfig = common // {
         WorkingDirectory = dir;
         ExecStart = "${python}/bin/python -u ${dir}/scripts/tv_server.py --root ${dir} --listen ${listen} --display ${display} --sink flytv --ffmpeg ${pkgs.ffmpeg-full}/bin/ffmpeg";
+        AllowedCPUs = otherCpus;   # the encoder stays off the game's cores
       };
     };
 
