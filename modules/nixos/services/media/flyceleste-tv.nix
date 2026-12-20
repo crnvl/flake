@@ -14,20 +14,25 @@
 # ffmpeg only runs while someone watches.  The tuner and the guide are added
 # to Jellyfin's Live TV config automatically (before Jellyfin starts).
 #
-# Celeste (Steam build) needs a logged-in Steam client.  Steam runs on the
-# same display; log in ONCE (it remembers the login):
+# Celeste (Steam build) needs a running Steam client.  Steam lives on its
+# OWN virtual display (:78) that is never streamed, so no Steam window (login,
+# account, notifications) can ever appear on the channel; the stream only
+# captures :77, where nothing but the game runs.  Steam starts in offline
+# mode (enforced before every start), so it never talks to Steam's servers:
+# its session cannot be kicked or expire ("Logged In Elsewhere"), and the
+# channel does not count as "playing" on the account, so the game can run
+# elsewhere at the same time.  Offline mode needs one remembered login; to
+# sign in (again):
 #   ssh -L 5977:127.0.0.1:5977 shimme.rs
-#   sudo systemctl start flyceleste-tv-vnc      # VNC on localhost only
+#   sudo systemctl start flyceleste-tv-vnc      # VNC of :78, localhost only
 #   connect a VNC viewer to 127.0.0.1:5977, sign in to Steam ("remember me")
 #   sudo systemctl stop flyceleste-tv-vnc
-# Steam allows one running game per account: while the channel plays,
-# starting a game elsewhere offers to take over (the channel's game then
-# restarts once you are done).
 { config, lib, pkgs, ... }:
 
 let
   dir = "/home/aleph/flyceleste";
-  display = ":77";
+  display = ":77";        # the game, and only the game: this is what is streamed
+  steamDisplay = ":78";   # Steam's windows; never streamed
   pulse = "/run/flyceleste-tv/pulse.sock";
   listen = "127.0.0.1:8745";
 
@@ -88,6 +93,28 @@ let
         ${livetv}
     fi
   '';
+  # second line of defence: on the streamed display, hide every visible
+  # window that is not the game's (nothing else should ever be there)
+  guard = pkgs.writeShellScript "flyceleste-tv-guard" ''
+    export PATH=${lib.makeBinPath [ pkgs.xdotool pkgs.xorg.xprop pkgs.gnugrep pkgs.coreutils ]}
+    while sleep 1; do
+      for w in $(xdotool search --onlyvisible --name "" 2>/dev/null); do
+        xprop -id "$w" WM_CLASS 2>/dev/null | grep -q '"Celeste"' && continue
+        xprop -id "$w" WM_CLASS 2>/dev/null | grep -q '"' || continue   # unnamed helper windows
+        echo "hiding $(xprop -id "$w" WM_CLASS 2>/dev/null)"
+        xdotool windowunmap "$w"
+      done
+    done
+  '';
+
+  # start Steam in offline mode, without the "going offline" question
+  steamOffline = pkgs.writeShellScript "flyceleste-tv-steam-offline" ''
+    f=/home/aleph/.local/share/Steam/config/loginusers.vdf
+    [ -e "$f" ] || exit 0
+    ${pkgs.gnused}/bin/sed -i \
+      -e 's/"WantsOfflineMode"\([[:space:]]*\)"0"/"WantsOfflineMode"\1"1"/' \
+      -e 's/"SkipOfflineModeWarning"\([[:space:]]*\)"0"/"SkipOfflineModeWarning"\1"1"/' "$f"
+  '';
 in
 {
   programs.steam.enable = true;
@@ -99,6 +126,23 @@ in
       serviceConfig = common // {
         ExecStart = "${pkgs.xorg.xorgserver}/bin/Xvfb ${display} -screen 0 1280x720x24 -nolisten tcp";
       };
+    };
+
+    flyceleste-tv-steam-display = {
+      description = "Fruit Fly TV: Steam's own virtual display (never streamed)";
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = common // {
+        ExecStart = "${pkgs.xorg.xorgserver}/bin/Xvfb ${steamDisplay} -screen 0 1280x800x24 -nolisten tcp";
+      };
+    };
+
+    flyceleste-tv-guard = {
+      description = "Fruit Fly TV: keep everything but the game off the streamed display";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "flyceleste-tv-display.service" ];
+      requires = [ "flyceleste-tv-display.service" ];
+      environment.DISPLAY = display;
+      serviceConfig = common // { ExecStart = "${guard}"; RestartSec = "2s"; };
     };
 
     flyceleste-tv-audio = {
@@ -120,12 +164,13 @@ in
     flyceleste-tv-steam = {
       description = "Fruit Fly TV: Steam (Celeste needs a running client)";
       wantedBy = [ "multi-user.target" ];
-      after = [ "flyceleste-tv-display.service" "flyceleste-tv-audio.service" "network-online.target" ];
-      requires = [ "flyceleste-tv-display.service" "flyceleste-tv-audio.service" ];
+      after = [ "flyceleste-tv-steam-display.service" "flyceleste-tv-audio.service" "network-online.target" ];
+      requires = [ "flyceleste-tv-steam-display.service" "flyceleste-tv-audio.service" ];
       wants = [ "network-online.target" ];
-      environment = env // { XDG_RUNTIME_DIR = "/run/flyceleste-tv-steam"; };
+      environment = env // { DISPLAY = steamDisplay; XDG_RUNTIME_DIR = "/run/flyceleste-tv-steam"; };
       serviceConfig = common // {
         RuntimeDirectory = "flyceleste-tv-steam";
+        ExecStartPre = "${steamOffline}";
         # the Steam runtime needs a D-Bus session bus
         ExecStart = "${pkgs.dbus}/bin/dbus-run-session --dbus-daemon=${pkgs.dbus}/bin/dbus-daemon -- ${config.programs.steam.package}/bin/steam -silent";
         RestartSec = "60s";
@@ -172,11 +217,11 @@ in
 
     # started by hand for the one-time Steam login (see the top of this file)
     flyceleste-tv-vnc = {
-      description = "Fruit Fly TV: VNC on localhost:5977 for the Steam login";
-      after = [ "flyceleste-tv-display.service" ];
+      description = "Fruit Fly TV: VNC of Steam's display on localhost:5977 for the Steam login";
+      after = [ "flyceleste-tv-steam-display.service" ];
       serviceConfig = common // {
         Restart = "no";
-        ExecStart = "${pkgs.x11vnc}/bin/x11vnc -display ${display} -localhost -rfbport 5977 -forever -shared -nopw";
+        ExecStart = "${pkgs.x11vnc}/bin/x11vnc -display ${steamDisplay} -localhost -rfbport 5977 -forever -shared -nopw";
       };
     };
 
