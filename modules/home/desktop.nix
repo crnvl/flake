@@ -6,7 +6,6 @@
     ./battery.nix
     ./claude-code.nix
     ./gpg.nix
-    ./music.nix
     ./niri.nix
     ./opencode.nix
     ./quickshell.nix
