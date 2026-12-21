@@ -104,9 +104,34 @@ in
     environment.DISPLAY = ":0";
 
     window-rules = [
+      # FL Studio's main window asks for fullscreen; its dialogs and plugin
+      # windows open normally.
       {
-        matches = [ { app-id = "^fl64\\.exe$"; } ];
+        matches = [
+          {
+            app-id = "^fl64\\.exe$";
+            title = "^FL Studio";
+          }
+        ];
         open-fullscreen = true;
+      }
+      # FL Studio is a Delphi app, and Wine maps Delphi's hidden application
+      # window (no title, never drawn) as a real one, which shows up as a
+      # white window. Keep it out of the way: floating, 1x1, invisible, and
+      # never focused.
+      {
+        matches = [
+          {
+            app-id = "^fl64\\.exe$";
+            title = "^$";
+          }
+        ];
+        open-fullscreen = false;
+        open-floating = true;
+        open-focused = false;
+        default-column-width.fixed = 1;
+        default-window-height.fixed = 1;
+        opacity = 0.0;
       }
     ];
 
