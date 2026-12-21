@@ -30,6 +30,9 @@ let
       export WINEARCH=win64
       export WINEFSYNC=1
       export WINEDEBUG="''${WINEDEBUG:--all}"
+      # Wine's own launcher and link-handler entries call a bare `wine`,
+      # which is not on PATH; the entries below replace them.
+      export WINEDLLOVERRIDES="winemenubuilder.exe=d"
 
       # The installer registers itself for uninstalling with its version.
       installed() {
@@ -80,14 +83,29 @@ in
 {
   home.packages = [ fl-studio ];
 
-  xdg.desktopEntries.fl-studio = {
-    name = "FL Studio";
-    genericName = "Digital Audio Workstation";
-    exec = "fl-studio %f";
-    terminal = false;
-    categories = [
-      "AudioVideo"
-      "Audio"
-    ];
+  xdg.desktopEntries = {
+    fl-studio = {
+      name = "FL Studio";
+      genericName = "Digital Audio Workstation";
+      exec = "fl-studio %f";
+      terminal = false;
+      categories = [
+        "AudioVideo"
+        "Audio"
+      ];
+    };
+
+    # Unlocking with an Image-Line account logs in through the browser,
+    # which then hands the result back as a flstudio:// link. FL64.exe
+    # passes the link on to the FL Studio that is already running.
+    fl-studio-url = {
+      name = "FL Studio (link handler)";
+      exec = "fl-studio %u";
+      terminal = false;
+      noDisplay = true;
+      mimeType = [ "x-scheme-handler/flstudio" ];
+    };
   };
+
+  xdg.mimeApps.defaultApplications."x-scheme-handler/flstudio" = "fl-studio-url.desktop";
 }
