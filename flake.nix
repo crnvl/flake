@@ -61,6 +61,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Live group map for Congress (d3nav.shimme.rs).
+    d3nav = {
+      url = "git+https://git.gay/67/d3nav";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     niri.url = "github:sodiboo/niri-flake";
 
     lanzaboote = {
@@ -126,6 +132,7 @@
             inputs.unuo-dark.nixosModules.dark
             inputs.infer.nixosModules.default
             inputs.slots.nixosModules.default
+            inputs.d3nav.nixosModules.default
             ./hosts/${hostname}
             ./modules/nixos/common.nix
             ./modules/nixos/server.nix

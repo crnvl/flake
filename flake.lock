@@ -72,6 +72,26 @@
         "type": "github"
       }
     },
+    "d3nav": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798058292,
+        "narHash": "sha256-Oixj0v8aLvkVICTDXA/Pkc1CZbnTc9kT9CxBiuYgLmI=",
+        "ref": "refs/heads/main",
+        "rev": "1381bd4318a1ab1f34728c4a1af608f88763d92d",
+        "revCount": 3,
+        "type": "git",
+        "url": "https://git.gay/67/d3nav"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.gay/67/d3nav"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -470,6 +490,7 @@
       "inputs": {
         "agenix": "agenix",
         "catshift": "catshift",
+        "d3nav": "d3nav",
         "disko": "disko",
         "exo": "exo",
         "helium": "helium",
