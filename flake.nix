@@ -2,6 +2,8 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-2311.url = "github:NixOS/nixpkgs/nixos-23.11";
+    # aurral 3.1 for the patches in aurral.nix, which do not fit 3.4 yet.
+    nixpkgs-aurral.url = "github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
 
     home-manager = {
       url = "github:nix-community/home-manager";

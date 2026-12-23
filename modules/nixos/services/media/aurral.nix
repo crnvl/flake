@@ -3,6 +3,7 @@
   lib,
   pkgs,
   mkProxyHost,
+  inputs,
   ...
 }:
 
@@ -68,7 +69,11 @@ in
     #
     # All are applied to the installed files; tests are skipped since only
     # those change and the rest is upstream's code, tested in nixpkgs.
-    package = pkgs.aurral.overrideAttrs (
+    #
+    # Built from an older nixpkgs (the nixpkgs-aurral input): 3.4 rewrote the
+    # code the patches touch and runs a bundle, so they have to be ported and
+    # applied before the build first.
+    package = inputs.nixpkgs-aurral.legacyPackages.${pkgs.stdenv.hostPlatform.system}.aurral.overrideAttrs (
       finalAttrs: old: {
         version = "3.1.0";
         src = pkgs.fetchFromGitHub {
