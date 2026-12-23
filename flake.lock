@@ -79,11 +79,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798058292,
-        "narHash": "sha256-Oixj0v8aLvkVICTDXA/Pkc1CZbnTc9kT9CxBiuYgLmI=",
+        "lastModified": 1798061388,
+        "narHash": "sha256-Sn99gxfbhKEEGydYJevVNMS+aVDUzovXTcJ+n2AVpYA=",
         "ref": "refs/heads/main",
-        "rev": "1381bd4318a1ab1f34728c4a1af608f88763d92d",
-        "revCount": 3,
+        "rev": "cb85ed1e11b3cb7c1e83af4707e4225d5cc24af2",
+        "revCount": 4,
         "type": "git",
         "url": "https://git.gay/67/d3nav"
       },
