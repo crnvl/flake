@@ -211,7 +211,7 @@ in
       environment = { PYTHONPATH = dir; OMP_NUM_THREADS = "1"; };
       serviceConfig = common // {
         WorkingDirectory = dir;
-        ExecStart = "${python}/bin/python -u -m flyceleste.server --brain runs/fly/brain.json --live runs/tv/brain_live.json --port 6917 --mode route --temperature 0.2 --stuck-deaths 20 --stall-secs 60";
+        ExecStart = "${python}/bin/python -u -m flyceleste.server --brain runs/fly/brain.json --live runs/tv/brain_live.json --port 6917 --mode route --temperature 0.2 --stuck-deaths 8 --stall-secs 60";
         AllowedCPUs = tvCpus;
       };
     };
