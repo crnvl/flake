@@ -3,15 +3,17 @@
 # scripts/rtsp_grid_tv.py serves an M3U channel, an XMLTV guide and a live
 # H.264 MPEG-TS on 127.0.0.1:8746. The picture is four RTSP streams in a 2x2
 # grid, taken from rtsp_playable_streams.csv (output of the opr project's
-# verify_rtsp_playback.py). Every slot-seconds the grid advances to the next
+# update_rtsp_findings.py). Every slot-seconds the grid advances to the next
 # group of four, wrapping around the list. ffmpeg only runs while someone is
 # watching.
 #
-# The list is refreshed once an hour: rtsp-grid-tv-refresh runs
-# verify_rtsp_playback.py over the available streams CSV and atomically
-# replaces the playable CSV in /var/lib/rtsp-grid-tv; the server re-reads it on
-# the next slot without a restart. The checked-in playable CSV seeds the state
-# directory on first start.
+# The list is refreshed once an hour: rtsp-grid-tv-refresh runs the vendored
+# update_rtsp_findings.py to export Opr's RTSP endpoints over SSH, probe new
+# ones, and merge them into the state CSVs and probed-device snapshot. It then
+# re-verifies every available stream and atomically replaces the verified and
+# playable CSVs; the server re-reads the playable CSV on the next slot without
+# a restart. The checked-in CSVs and snapshot seed the state directory on first
+# start.
 #
 # The tuner and the XMLTV guide are registered in Jellyfin's Live TV config
 # automatically before Jellyfin starts.
@@ -24,38 +26,86 @@ let
   here = ./rtsp-grid-tv;
 
   server = here + "/rtsp_grid_tv.py";
+  updater = here + "/update_rtsp_findings.py";
   verifier = here + "/verify_rtsp_playback.py";
-  availableCsv = here + "/rtsp_available_streams.csv";
+  seedAvailable = here + "/rtsp_available_streams.csv";
+  seedVerified = here + "/rtsp_streams_verified.csv";
   seedPlayable = here + "/rtsp_playable_streams.csv";
+  seedSnapshot = here + "/rtsp_devices.json";
   labelFont = "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans-Bold.ttf";
 
   seedScript = pkgs.writeShellScript "rtsp-grid-tv-seed" ''
     set -eu
     state=${stateDir}
-    ${pkgs.coreutils}/bin/mkdir -p "$state"
+    umask 077
+    ${pkgs.coreutils}/bin/mkdir -p "$state" "$state/scratch" "$state/.ssh"
+    ${pkgs.coreutils}/bin/chmod 0700 "$state/.ssh"
+    if [ ! -e "$state/rtsp_available_streams.csv" ]; then
+      ${pkgs.coreutils}/bin/install -m 0644 ${seedAvailable} "$state/rtsp_available_streams.csv"
+    fi
+    if [ ! -e "$state/rtsp_streams_verified.csv" ]; then
+      ${pkgs.coreutils}/bin/install -m 0644 ${seedVerified} "$state/rtsp_streams_verified.csv"
+    fi
     if [ ! -e "$state/rtsp_playable_streams.csv" ]; then
       ${pkgs.coreutils}/bin/install -m 0644 ${seedPlayable} "$state/rtsp_playable_streams.csv"
     fi
+    if [ ! -e "$state/scratch/rtsp_devices.json" ]; then
+      ${pkgs.coreutils}/bin/install -m 0644 ${seedSnapshot} "$state/scratch/rtsp_devices.json"
+    fi
+    # Dedicated key and SSH config for exporting Opr's database and probing on
+    # 5-htp.store. The matching public key is authorized there out of band.
+    if [ ! -e "$state/.ssh/id_ed25519" ]; then
+      ${pkgs.openssh}/bin/ssh-keygen -q -t ed25519 -N "" \
+        -C "rtsp-tv@shimmers" -f "$state/.ssh/id_ed25519"
+    fi
+    ${pkgs.coreutils}/bin/printf '%s\n' \
+      'Host 5-htp.store' \
+      "  IdentityFile $state/.ssh/id_ed25519" \
+      '  IdentitiesOnly yes' \
+      '  StrictHostKeyChecking accept-new' \
+      "  UserKnownHostsFile $state/.ssh/known_hosts" \
+      > "$state/.ssh/config"
+    ${pkgs.coreutils}/bin/chmod 0600 "$state/.ssh/config"
   '';
 
   refreshScript = pkgs.writeShellScript "rtsp-grid-tv-refresh" ''
-    set -eu
+    set -u
     state=${stateDir}
-    tmp=$(${pkgs.coreutils}/bin/mktemp -d "$state/.refresh.XXXXXX")
+    cd "$state" || exit 1
+
+    # Discover endpoints new to Opr and merge their probe/verify results into
+    # the state CSVs and snapshot. Keep going to re-verify the existing list
+    # even if the DB export or remote probe fails.
+    update_rc=0
+    ${pkgs.python3}/bin/python3 -u ${updater} \
+      --probe-concurrency 256 --verify-concurrency 6 \
+      --udp-client-range 7777-7827 || update_rc=$?
+
+    tmp=$(${pkgs.coreutils}/bin/mktemp -d "$state/.refresh.XXXXXX") || exit 1
     trap '${pkgs.coreutils}/bin/rm -rf "$tmp"' EXIT
-    ${pkgs.python3}/bin/python3 ${verifier} ${availableCsv} \
+    verify_rc=0
+    ${pkgs.python3}/bin/python3 -u ${verifier} \
+      "$state/rtsp_available_streams.csv" \
       -o "$tmp/rtsp_streams_verified.csv" \
       --playable-output "$tmp/rtsp_playable_streams.csv" \
-      --concurrency 8
-    # Keep the previous list if every stream failed (e.g. a network outage).
-    if [ "$(${pkgs.coreutils}/bin/wc -l < "$tmp/rtsp_playable_streams.csv")" -gt 1 ]; then
+      --concurrency 6 || verify_rc=$?
+    # Keep the previous list if verification failed or every stream died
+    # (e.g. a network outage).
+    if [ "$verify_rc" -eq 0 ] \
+      && [ -e "$tmp/rtsp_playable_streams.csv" ] \
+      && [ "$(${pkgs.coreutils}/bin/wc -l < "$tmp/rtsp_playable_streams.csv")" -gt 1 ]; then
       ${pkgs.coreutils}/bin/chmod 0644 "$tmp/rtsp_streams_verified.csv" "$tmp/rtsp_playable_streams.csv"
       ${pkgs.coreutils}/bin/mv -f "$tmp/rtsp_streams_verified.csv" "$state/rtsp_streams_verified.csv"
       ${pkgs.coreutils}/bin/mv -f "$tmp/rtsp_playable_streams.csv" "$state/rtsp_playable_streams.csv"
     else
-      echo "rtsp-grid-tv-refresh: no playable streams verified; keeping existing list" >&2
-      exit 1
+      echo "rtsp-grid-tv-refresh: verification produced no playable streams; keeping existing list" >&2
+      verify_rc=1
     fi
+
+    if [ "$update_rc" -ne 0 ]; then
+      exit "$update_rc"
+    fi
+    exit "$verify_rc"
   '';
 
   livetv = "/var/lib/jellyfin/config/livetv.xml";
@@ -127,14 +177,18 @@ in
   };
 
   systemd.services.rtsp-grid-tv-refresh = {
-    description = "RTSP Grid TV: re-verify available RTSP streams";
+    description = "RTSP Grid TV: update RTSP findings and re-verify playable streams";
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
+    path = [ pkgs.python3 pkgs.openssh pkgs.coreutils ];
+    environment.HOME = stateDir;
     serviceConfig = {
       Type = "oneshot";
       User = "rtsp-tv";
       Group = "rtsp-tv";
       StateDirectory = "rtsp-grid-tv";
+      WorkingDirectory = stateDir;
+      ExecStartPre = seedScript;
       ExecStart = refreshScript;
       NoNewPrivileges = true;
       PrivateTmp = true;
@@ -145,7 +199,7 @@ in
   };
 
   systemd.timers.rtsp-grid-tv-refresh = {
-    description = "RTSP Grid TV: refresh playable RTSP streams hourly";
+    description = "RTSP Grid TV: update RTSP findings and re-verify streams hourly";
     wantedBy = [ "timers.target" ];
     timerConfig = {
       Unit = "rtsp-grid-tv-refresh.service";
