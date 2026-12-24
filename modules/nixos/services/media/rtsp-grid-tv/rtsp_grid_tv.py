@@ -12,6 +12,11 @@ The stream list is read from the playable CSV produced by
 verify_rtsp_playback.py. The file is re-read on every slot, so the hourly
 refresh service can replace it while the channel is running. ffmpeg only runs
 while someone is watching.
+
+Each of the four tiles is decoded by its own ffmpeg process and composited in
+Python, so one dead camera leaves a black tile instead of breaking the whole
+grid. A single encoder ffmpeg turns the composited frames into one continuous
+MPEG-TS stream across slot changes.
 """
 from __future__ import annotations
 
@@ -20,14 +25,23 @@ import csv
 import datetime as dt
 import html
 import os
-import select
 import subprocess
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 CHANNEL_ID = "rtsp-grid"
 CHANNEL_NAME = "RTSP Grid"
+
+TILE_W = 640
+TILE_H = 360
+FULL_W = TILE_W * 2
+FULL_H = TILE_H * 2
+FPS = 10
+TILE_BYTES = TILE_W * TILE_H * 3
+FULL_BYTES = FULL_W * FULL_H * 3
+BLACK_TILE = bytes(TILE_BYTES)
 
 
 def load_streams(path):
@@ -123,56 +137,148 @@ def epg(csv_path, base, slot_seconds):
     return "\n".join(out) + "\n"
 
 
-def ffmpeg_command(cfg, tiles, ts_offset):
-    cmd = [cfg.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostats", "-nostdin"]
-    for tile in tiles:
-        if tile is None:
-            cmd += ["-f", "lavfi", "-i", "color=c=black:s=640x360:r=15"]
-            continue
-        cmd += [
-            "-thread_queue_size", "512",
-            "-rtsp_transport", tile["transport"],
-            "-timeout", "5000000",
-            "-analyzeduration", "5000000",
-            "-probesize", "5000000",
-            "-allowed_media_types", "video",
-            "-i", tile["url"],
-        ]
-
-    filters = []
-    for i in range(4):
-        filters.append(
-            f"[{i}:v]fps=15,"
-            "scale=640:360:force_original_aspect_ratio=decrease:force_divisible_by=2,"
-            "pad=640:360:(ow-iw)/2:(oh-ih)/2:color=black,"
-            f"setsar=1,format=yuv420p[v{i}]"
-        )
-    filters.append(
-        "[v0][v1][v2][v3]xstack=inputs=4:"
-        "layout=0_0|640_0|0_360|640_360[grid]"
-    )
-    cmd += [
-        "-filter_complex", ";".join(filters),
-        "-map", "[grid]",
+def tile_command(cfg, tile):
+    return [
+        cfg.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostats", "-nostdin",
+        "-rtsp_transport", tile["transport"],
+        "-timeout", "5000000",
+        "-analyzeduration", "5000000",
+        "-probesize", "5000000",
+        "-allowed_media_types", "video",
+        "-i", tile["url"],
         "-an",
-        "-c:v", "libx264",
-        "-preset", "veryfast",
-        "-tune", "zerolatency",
-        "-pix_fmt", "yuv420p",
-        "-r", "15",
-        "-g", "30",
-        "-keyint_min", "15",
-        "-sc_threshold", "0",
-        "-b:v", "2500k",
-        "-maxrate", "3000k",
-        "-bufsize", "6000k",
-        "-muxdelay", "0",
-        "-muxpreload", "0",
-        "-output_ts_offset", f"{ts_offset:.3f}",
-        "-f", "mpegts",
-        "pipe:1",
+        "-vf",
+        f"fps={FPS},"
+        f"scale={TILE_W}:{TILE_H}:"
+        "force_original_aspect_ratio=decrease:force_divisible_by=2,"
+        f"pad={TILE_W}:{TILE_H}:(ow-iw)/2:(oh-ih)/2:color=black,"
+        "setsar=1,format=rgb24",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
     ]
-    return cmd
+
+
+def encoder_command(cfg):
+    return [
+        cfg.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostats", "-nostdin",
+        "-f", "rawvideo", "-pix_fmt", "rgb24",
+        "-s", f"{FULL_W}x{FULL_H}", "-r", str(FPS), "-i", "pipe:0",
+        "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency",
+        "-pix_fmt", "yuv420p", "-r", str(FPS),
+        "-g", str(FPS * 2), "-keyint_min", str(FPS), "-sc_threshold", "0",
+        "-b:v", "2500k", "-maxrate", "3000k", "-bufsize", "6000k",
+        "-muxdelay", "0", "-muxpreload", "0",
+        "-f", "mpegts", "pipe:1",
+    ]
+
+
+class GridSlot:
+    """Four independent tile decoders for one slot."""
+
+    def __init__(self, cfg, tiles):
+        self.cfg = cfg
+        self.lock = threading.Lock()
+        self.frames = [None, None, None, None]
+        self.stop_event = threading.Event()
+        self.procs = []
+        self.threads = []
+        for i, tile in enumerate(tiles):
+            t = threading.Thread(target=self._run_tile, args=(i, tile), daemon=True)
+            t.start()
+            self.threads.append(t)
+
+    @staticmethod
+    def _kill(proc):
+        if proc.poll() is not None:
+            return
+        try:
+            proc.terminate()
+        except OSError:
+            return
+        try:
+            proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            try:
+                proc.kill()
+                proc.wait(timeout=2)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+
+    def _run_tile(self, index, tile):
+        if tile is None:
+            return
+        while not self.stop_event.is_set():
+            try:
+                proc = subprocess.Popen(
+                    tile_command(self.cfg, tile),
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    bufsize=TILE_BYTES,
+                )
+            except OSError:
+                break
+            self.procs.append(proc)
+            if self.stop_event.is_set():
+                self._kill(proc)
+                break
+            try:
+                while not self.stop_event.is_set():
+                    buf = proc.stdout.read(TILE_BYTES)
+                    if not buf or len(buf) < TILE_BYTES:
+                        break
+                    with self.lock:
+                        self.frames[index] = buf
+            except (OSError, ValueError):
+                pass
+            finally:
+                try:
+                    proc.stdout.close()
+                except OSError:
+                    pass
+                self._kill(proc)
+            if not self.stop_event.is_set():
+                self.stop_event.wait(1.0)
+
+    def snapshot(self):
+        with self.lock:
+            return list(self.frames)
+
+    def close(self):
+        self.stop_event.set()
+        procs = list(self.procs)
+        for p in procs:
+            if p.poll() is None:
+                try:
+                    p.terminate()
+                except OSError:
+                    pass
+        deadline = time.monotonic() + 1.5
+        for p in procs:
+            try:
+                p.wait(timeout=max(0.05, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                try:
+                    p.kill()
+                except OSError:
+                    pass
+        for t in self.threads:
+            t.join(timeout=0.5)
+
+
+def compose_into(out, frames):
+    row_bytes = TILE_W * 3
+    full_stride = FULL_W * 3
+    for i in range(4):
+        frame = frames[i]
+        if frame is None or len(frame) != TILE_BYTES:
+            frame = BLACK_TILE
+        xoff = (i % 2) * row_bytes
+        y0 = (i // 2) * TILE_H
+        for y in range(TILE_H):
+            src = y * row_bytes
+            dst = (y0 + y) * full_stride + xoff
+            out[dst : dst + row_bytes] = frame[src : src + row_bytes]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -209,91 +315,101 @@ class Handler(BaseHTTPRequestHandler):
 
     def stream(self):
         c = self.cfg
+        try:
+            encoder = subprocess.Popen(
+                encoder_command(c),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+            )
+        except OSError:
+            self.send_error(500)
+            return
+
+        stop = threading.Event()
+
+        def pump_output():
+            try:
+                while not stop.is_set():
+                    chunk = encoder.stdout.read(188 * 64)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, OSError, ValueError):
+                pass
+            finally:
+                stop.set()
+
         self.send_response(200)
         self.send_header("Content-Type", "video/mp2t")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
 
+        writer = threading.Thread(target=pump_output, daemon=True)
+        writer.start()
+
         now = time.time()
         slot = int(now // c.slot_seconds)
-        # Don't start a grid that is about to be replaced.
-        if (slot + 1) * c.slot_seconds - now < 10:
+        if (slot + 1) * c.slot_seconds - now < 2:
             slot += 1
-        conn_start = time.monotonic()
+        current_id = None
+        current = None
+        out = bytearray(FULL_BYTES)
+        next_tick = time.monotonic()
 
         try:
-            while True:
-                rows = load_streams(c.csv)
-                if not rows:
-                    return
-                tiles = group_for_slot(rows, slot)
-                start = time.time()
-                deadline_wall = (slot + 1) * c.slot_seconds
-                if deadline_wall <= start + 0.5:
-                    slot += 1
-                    deadline_wall = (slot + 1) * c.slot_seconds
-                ts_offset = max(0.0, time.monotonic() - conn_start + 1.5)
-                cmd = ffmpeg_command(c, tiles, ts_offset)
-                print(
-                    f"rtsp-grid slot {slot}: "
-                    + ", ".join(tile_label(t) for t in tiles),
-                    file=sys.stderr,
-                    flush=True,
+            while not stop.is_set():
+                target = slot if current_id is None else max(
+                    int(time.time() // c.slot_seconds), current_id
                 )
-                proc = subprocess.Popen(
-                    cmd,
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.PIPE,
-                    stderr=None,
-                    bufsize=0,
-                )
-                got_any = False
-                try:
-                    fd = proc.stdout.fileno()
-                    while True:
-                        remaining = deadline_wall - time.time()
-                        if remaining <= 0:
-                            break
-                        r, _, _ = select.select([fd], [], [], min(0.5, remaining))
-                        if not r:
-                            if proc.poll() is not None:
-                                break
-                            continue
-                        try:
-                            chunk = os.read(fd, 188 * 64)
-                        except BlockingIOError:
-                            continue
-                        if not chunk:
-                            break
-                        got_any = True
-                        self.wfile.write(chunk)
-                        self.wfile.flush()
-                except (BrokenPipeError, ConnectionResetError):
-                    return
-                finally:
-                    try:
-                        proc.terminate()
-                        try:
-                            proc.wait(timeout=3)
-                        except subprocess.TimeoutExpired:
-                            proc.kill()
-                            proc.wait(timeout=3)
-                    except OSError:
-                        pass
-                    try:
-                        proc.stdout.close()
-                    except OSError:
-                        pass
-                if not got_any:
+                if target != current_id:
+                    if current is not None:
+                        current.close()
+                        current = None
+                    rows = load_streams(c.csv)
+                    if not rows:
+                        break
+                    tiles = group_for_slot(rows, target)
+                    current = GridSlot(c, tiles)
+                    current_id = target
                     print(
-                        f"rtsp-grid slot {slot}: ffmpeg produced no output",
+                        f"rtsp-grid slot {target}: "
+                        + ", ".join(tile_label(t) for t in tiles),
                         file=sys.stderr,
                         flush=True,
                     )
-                    time.sleep(1)
-                slot += 1
-        except (BrokenPipeError, ConnectionResetError, OSError):
-            return
+                compose_into(out, current.snapshot())
+                try:
+                    encoder.stdin.write(out)
+                    encoder.stdin.flush()
+                except (BrokenPipeError, OSError, ValueError):
+                    break
+                next_tick += 1.0 / FPS
+                delay = next_tick - time.monotonic()
+                if delay > 0:
+                    stop.wait(delay)
+                elif delay < -1.0:
+                    next_tick = time.monotonic()
+        except (BrokenPipeError, ConnectionResetError, OSError, ValueError):
+            pass
+        finally:
+            stop.set()
+            if current is not None:
+                current.close()
+            try:
+                encoder.stdin.close()
+            except OSError:
+                pass
+            try:
+                encoder.terminate()
+                encoder.wait(timeout=3)
+            except (OSError, subprocess.TimeoutExpired):
+                try:
+                    encoder.kill()
+                except OSError:
+                    pass
+            writer.join(timeout=1)
 
 
 def main():
