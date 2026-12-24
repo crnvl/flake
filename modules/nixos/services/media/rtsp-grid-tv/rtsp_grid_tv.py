@@ -153,6 +153,16 @@ def escape_filter_path(path):
     return path
 
 
+def drawtext_filter(cfg, label_file):
+    return (
+        f"drawtext=fontfile={escape_filter_path(cfg.font)}:"
+        f"textfile={escape_filter_path(label_file)}:"
+        "fontcolor=white:fontsize=22:"
+        "box=1:boxcolor=black@0.6:boxborderw=8:"
+        "x=12:y=h-th-12"
+    )
+
+
 def tile_command(cfg, tile, label_file=None):
     vf = [
         f"fps={FPS}",
@@ -162,13 +172,7 @@ def tile_command(cfg, tile, label_file=None):
         "setsar=1",
     ]
     if cfg.font and label_file:
-        vf.append(
-            f"drawtext=fontfile={escape_filter_path(cfg.font)}:"
-            f"textfile={escape_filter_path(label_file)}:"
-            "fontcolor=white:fontsize=22:"
-            "box=1:boxcolor=black@0.6:boxborderw=8:"
-            "x=12:y=h-th-12"
-        )
+        vf.append(drawtext_filter(cfg, label_file))
     vf.append("format=rgb24")
     return [
         cfg.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostats", "-nostdin",
@@ -182,6 +186,32 @@ def tile_command(cfg, tile, label_file=None):
         "-vf", ",".join(vf),
         "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
     ]
+
+
+def fallback_tile_command(cfg, label_file):
+    """A black tile carrying just the camera label, shown before/without video."""
+    return [
+        cfg.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin",
+        "-f", "lavfi", "-i", f"color=c=black:s={TILE_W}x{TILE_H}:r=1:d=1",
+        "-vf", f"{drawtext_filter(cfg, label_file)},format=rgb24",
+        "-frames:v", "1",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
+    ]
+
+
+def render_fallback_tile(cfg, label_file):
+    try:
+        out = subprocess.run(
+            fallback_tile_command(cfg, label_file),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
+        ).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return out if len(out) == TILE_BYTES else None
 
 
 def encoder_command(cfg):
@@ -248,6 +278,11 @@ class GridSlot:
     def _run_tile(self, index, tile, label_file):
         if tile is None:
             return
+        if self.cfg.font and label_file:
+            fallback = render_fallback_tile(self.cfg, label_file)
+            if fallback is not None:
+                with self.lock:
+                    self.frames[index] = fallback
         while not self.stop_event.is_set():
             try:
                 proc = subprocess.Popen(
