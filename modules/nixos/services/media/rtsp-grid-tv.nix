@@ -25,9 +25,21 @@ let
   stateDir = "/var/lib/rtsp-grid-tv";
   here = ./rtsp-grid-tv;
 
-  server = here + "/rtsp_grid_tv.py";
-  updater = here + "/update_rtsp_findings.py";
-  verifier = here + "/verify_rtsp_playback.py";
+  # Keep the Python helpers together in one store directory: the updater
+  # looks up probe_rtsp_streams.py and verify_rtsp_playback.py next to itself.
+  scripts = pkgs.runCommand "rtsp-grid-tv-scripts" { } ''
+    mkdir -p $out
+    cp ${here + "/rtsp_grid_tv.py"} $out/
+    cp ${here + "/update_rtsp_findings.py"} $out/
+    cp ${here + "/probe_rtsp_streams.py"} $out/
+    cp ${here + "/verify_rtsp_playback.py"} $out/
+    cp ${here + "/play_rtsp_in_vlc.py"} $out/
+    chmod +x $out/*.py
+  '';
+
+  server = "${scripts}/rtsp_grid_tv.py";
+  updater = "${scripts}/update_rtsp_findings.py";
+  verifier = "${scripts}/verify_rtsp_playback.py";
   seedAvailable = here + "/rtsp_available_streams.csv";
   seedVerified = here + "/rtsp_streams_verified.csv";
   seedPlayable = here + "/rtsp_playable_streams.csv";
