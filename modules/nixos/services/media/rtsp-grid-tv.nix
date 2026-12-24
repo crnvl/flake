@@ -27,6 +27,7 @@ let
   verifier = here + "/verify_rtsp_playback.py";
   availableCsv = here + "/rtsp_available_streams.csv";
   seedPlayable = here + "/rtsp_playable_streams.csv";
+  labelFont = "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans-Bold.ttf";
 
   seedScript = pkgs.writeShellScript "rtsp-grid-tv-seed" ''
     set -eu
@@ -115,7 +116,7 @@ in
       Group = "rtsp-tv";
       StateDirectory = "rtsp-grid-tv";
       ExecStartPre = seedScript;
-      ExecStart = "${pkgs.python3}/bin/python3 -u ${server} --csv ${stateDir}/rtsp_playable_streams.csv --listen ${listen} --slot-seconds ${toString slotSeconds} --ffmpeg ${pkgs.ffmpeg-full}/bin/ffmpeg";
+      ExecStart = "${pkgs.python3}/bin/python3 -u ${server} --csv ${stateDir}/rtsp_playable_streams.csv --listen ${listen} --slot-seconds ${toString slotSeconds} --ffmpeg ${pkgs.ffmpeg-full}/bin/ffmpeg --font ${labelFont}";
       Restart = "on-failure";
       RestartSec = "5s";
       NoNewPrivileges = true;

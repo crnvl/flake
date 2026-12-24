@@ -27,6 +27,7 @@ import html
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -88,11 +89,19 @@ def group_for_slot(rows, slot):
     return [rows[(offset + i) % n] for i in range(4)]
 
 
+def tile_place(row):
+    """Human-readable place label drawn over a tile."""
+    if row is None:
+        return ""
+    place = ", ".join(x for x in (row["city"], row["country"]) if x)
+    return place or row["ip"]
+
+
 def tile_label(row):
     if row is None:
         return "offline"
-    place = ", ".join(x for x in (row["city"], row["country"]) if x)
-    return f'{row["ip"]} ({place})' if place else row["ip"]
+    place = tile_place(row)
+    return f'{row["ip"]} ({place})' if place != row["ip"] else row["ip"]
 
 
 def m3u(base):
@@ -137,7 +146,30 @@ def epg(csv_path, base, slot_seconds):
     return "\n".join(out) + "\n"
 
 
-def tile_command(cfg, tile):
+def escape_filter_path(path):
+    """Escape a path used as an ffmpeg filter option value."""
+    for ch in ("\\", ":", "'", ",", "[", "]"):
+        path = path.replace(ch, "\\" + ch)
+    return path
+
+
+def tile_command(cfg, tile, label_file=None):
+    vf = [
+        f"fps={FPS}",
+        f"scale={TILE_W}:{TILE_H}:"
+        "force_original_aspect_ratio=decrease:force_divisible_by=2",
+        f"pad={TILE_W}:{TILE_H}:(ow-iw)/2:(oh-ih)/2:color=black",
+        "setsar=1",
+    ]
+    if cfg.font and label_file:
+        vf.append(
+            f"drawtext=fontfile={escape_filter_path(cfg.font)}:"
+            f"textfile={escape_filter_path(label_file)}:"
+            "fontcolor=white:fontsize=22:"
+            "box=1:boxcolor=black@0.6:boxborderw=8:"
+            "x=12:y=h-th-12"
+        )
+    vf.append("format=rgb24")
     return [
         cfg.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostats", "-nostdin",
         "-rtsp_transport", tile["transport"],
@@ -147,12 +179,7 @@ def tile_command(cfg, tile):
         "-allowed_media_types", "video",
         "-i", tile["url"],
         "-an",
-        "-vf",
-        f"fps={FPS},"
-        f"scale={TILE_W}:{TILE_H}:"
-        "force_original_aspect_ratio=decrease:force_divisible_by=2,"
-        f"pad={TILE_W}:{TILE_H}:(ow-iw)/2:(oh-ih)/2:color=black,"
-        "setsar=1,format=rgb24",
+        "-vf", ",".join(vf),
         "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
     ]
 
@@ -182,8 +209,22 @@ class GridSlot:
         self.stop_event = threading.Event()
         self.procs = []
         self.threads = []
+        self.tmpdir = tempfile.TemporaryDirectory(prefix="rtsp-grid-tv-")
+        label_files = [None, None, None, None]
+        if cfg.font:
+            for i, tile in enumerate(tiles):
+                if tile is None:
+                    continue
+                path = os.path.join(self.tmpdir.name, f"label-{i}.txt")
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(tile_place(tile).replace("\n", " ").strip()[:64])
+                label_files[i] = path
         for i, tile in enumerate(tiles):
-            t = threading.Thread(target=self._run_tile, args=(i, tile), daemon=True)
+            t = threading.Thread(
+                target=self._run_tile,
+                args=(i, tile, label_files[i]),
+                daemon=True,
+            )
             t.start()
             self.threads.append(t)
 
@@ -204,13 +245,13 @@ class GridSlot:
             except (OSError, subprocess.TimeoutExpired):
                 pass
 
-    def _run_tile(self, index, tile):
+    def _run_tile(self, index, tile, label_file):
         if tile is None:
             return
         while not self.stop_event.is_set():
             try:
                 proc = subprocess.Popen(
-                    tile_command(self.cfg, tile),
+                    tile_command(self.cfg, tile, label_file),
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.DEVNULL,
@@ -264,6 +305,10 @@ class GridSlot:
                     pass
         for t in self.threads:
             t.join(timeout=0.5)
+        try:
+            self.tmpdir.cleanup()
+        except OSError:
+            pass
 
 
 def compose_into(out, frames):
@@ -419,6 +464,7 @@ def main():
     ap.add_argument("--base", default=None, help="URL Jellyfin uses to reach this server")
     ap.add_argument("--slot-seconds", type=int, default=60)
     ap.add_argument("--ffmpeg", default="ffmpeg")
+    ap.add_argument("--font", default=None, help="TrueType font for camera labels")
     args = ap.parse_args()
     if args.slot_seconds < 10:
         ap.error("--slot-seconds must be at least 10")
