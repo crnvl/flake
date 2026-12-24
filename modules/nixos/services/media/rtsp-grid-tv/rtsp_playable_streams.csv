@@ -1,0 +1,11 @@
+ip,port,stream_url,device_type,country_code,city,manufacturer,model,codecs,resolutions,play_tcp,play_udp,vlc_playable,rtp_codec,rtp_resolution,tcp_error,udp_error,verified_at
+1.0.169.46,554,rtsp://1.0.169.46:554,camera,TH,Phuket,,,H264,,no,yes,yes,H264,,no RTP over TCP,,2026-12-24T20:12:22Z
+1.1.188.239,554,rtsp://1.1.188.239:554,camera,TH,Roi Et,,,H264,,no,yes,yes,H264,,no RTP over TCP,,2026-12-24T20:12:23Z
+1.10.131.134,554,rtsp://1.10.131.134:554,camera,TH,Bangkok,,,H264,,no,yes,yes,H264,,no RTP over TCP,,2026-12-24T20:12:34Z
+1.20.184.187,554,rtsp://1.20.184.187:554,camera,TH,Pattaya,,,H264,,no,yes,yes,H264,,no RTP over TCP,,2026-12-24T20:12:42Z
+1.21.33.10,554,rtsp://1.21.33.10:554,camera,JP,Kyoto,,,H264; vnd.onvif.metadata,,yes,yes,yes,H264,,,,2026-12-24T20:12:51Z
+1.24.231.79,554,rtsp://1.24.231.79:554/stream1,camera,CN,,,,H264,,yes,yes,yes,H264,,,,2026-12-24T20:12:53Z
+1.4.212.152,554,rtsp://1.4.212.152:554,camera,TH,,,,H264,,no,yes,yes,H264,,no RTP over TCP,,2026-12-24T20:13:00Z
+1.4.220.30,554,rtsp://1.4.220.30:554,camera,TH,,,,H264,,no,yes,yes,H264,,no RTP over TCP,,2026-12-24T20:13:03Z
+1.9.120.253,554,rtsp://1.9.120.253:554,camera,MY,Kajang,,,H264; PCMU; vnd.onvif.metadata,,yes,no,yes,H264,,,no RTP over UDP,2026-12-24T20:13:06Z
+1.9.44.125,554,rtsp://1.9.44.125:554,camera,MY,Kuala Lumpur,,,H264; vnd.onvif.metadata,,yes,yes,yes,H264,,,,2026-12-24T20:13:06Z

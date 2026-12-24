@@ -1,0 +1,33 @@
+ip,port,stream_url,device_type,country_code,city,manufacturer,model,status_code,video_tracks,audio_tracks,codecs,resolutions,track_uris,sdp_session,sdp_origin,probed_at
+1.0.169.134,554,rtsp://1.0.169.134:554,camera,TH,Phuket,,,200,1,0,H264,,rtsp://1.0.169.134:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.50.20,2026-12-24T17:51:12Z
+1.0.169.135,554,rtsp://1.0.169.135:554,camera,TH,Phuket,,,200,1,0,H264,,rtsp://1.0.169.135:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.49.20,2026-12-24T17:51:12Z
+1.0.169.158,554,rtsp://1.0.169.158:554,camera,TH,Phuket,,,200,1,0,H264,,rtsp://1.0.169.158:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.48.20,2026-12-24T17:51:12Z
+1.0.169.46,554,rtsp://1.0.169.46:554,camera,TH,Phuket,,,200,1,0,H264,,rtsp://1.0.169.46:554/video,LIVE VIEW,- 0 0 IN IP4 10.3.112.20,2026-12-24T17:51:12Z
+1.0.170.183,554,rtsp://1.0.170.183:554,camera,TH,Phuket,,,200,1,0,H264,,rtsp://1.0.170.183:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.126.20,2026-12-24T17:51:12Z
+1.1.161.38,554,rtsp://1.1.161.38:554,camera,TH,Chiang Mai,,,200,1,1,H264; PCMA,1280x720,rtsp://1.1.161.38:554/trackID=0; rtsp://1.1.161.38:554/trackID=1,10,StreamingServer 3331435948 1116907222000 IN IP4 192.168.1.21,2026-12-24T17:51:12Z
+1.1.188.239,554,rtsp://1.1.188.239:554,camera,TH,Roi Et,,,200,1,0,H264,,rtsp://1.1.188.239:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.64.20,2026-12-24T17:51:12Z
+1.10.131.122,554,rtsp://1.10.131.122:554,camera,TH,Bangkok,,,200,1,0,H264,,rtsp://1.10.131.122:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.5.20,2026-12-24T17:51:12Z
+1.10.131.134,554,rtsp://1.10.131.134:554,camera,TH,Bangkok,,,200,1,0,H264,,rtsp://1.10.131.134:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.12.20,2026-12-24T17:51:12Z
+1.10.184.198,554,rtsp://1.10.184.198:554,camera,TH,Suphan Buri,,,200,1,0,H264,,rtsp://1.10.184.198:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.30.20,2026-12-24T17:51:12Z
+1.10.184.223,554,rtsp://1.10.184.223:554,camera,TH,Suphan Buri,,,200,1,0,H264,,rtsp://1.10.184.223:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.13.20,2026-12-24T17:51:12Z
+1.2.179.108,554,rtsp://1.2.179.108:554,camera,TH,Suphan Buri,,,200,1,0,H264,,rtsp://1.2.179.108:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.185.20,2026-12-24T17:51:12Z
+1.2.252.186,554,rtsp://1.2.252.186:554,camera,TH,Kamphaeng Phet,,,200,1,0,H264,,rtsp://1.2.252.186:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.116.20,2026-12-24T17:51:12Z
+1.20.184.187,554,rtsp://1.20.184.187:554,camera,TH,Pattaya,,,200,1,0,H264,,rtsp://1.20.184.187:554/video,LIVE VIEW,- 0 0 IN IP4 10.3.9.20,2026-12-24T17:51:12Z
+1.20.235.153,554,rtsp://1.20.235.153:554,unknown,TH,Bangkok,,,200,1,0,H264,,rtsp://1.20.235.153:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.108.20,2026-12-24T17:51:12Z
+1.20.235.159,554,rtsp://1.20.235.159:554,unknown,TH,Bangkok,,,200,1,0,H264,,rtsp://1.20.235.159:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.110.20,2026-12-24T17:51:12Z
+1.20.235.160,554,rtsp://1.20.235.160:554,unknown,TH,Bangkok,,,200,1,0,H264,,rtsp://1.20.235.160:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.109.20,2026-12-24T17:51:12Z
+1.20.81.113,554,rtsp://1.20.81.113:554,camera,TH,Bangkok,,,200,1,0,H264,,rtsp://1.20.81.113:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.120.20,2026-12-24T17:51:12Z
+1.21.169.197,554,rtsp://1.21.169.197:554,unknown,JP,Odasakae,,,200,1,0,,,rtsp://1.21.169.197:554,,,2026-12-24T17:51:12Z
+1.21.175.118,554,rtsp://1.21.175.118:554,unknown,JP,Odasakae,,,200,1,0,,,rtsp://1.21.175.118:554,,,2026-12-24T17:51:12Z
+1.21.33.10,554,rtsp://1.21.33.10:554,camera,JP,Kyoto,,,200,1,0,H264; vnd.onvif.metadata,,rtsp://1.21.33.10:554/track1; rtsp://1.21.33.10:554/track2,RTSP Server,RTSP 1743993200694311 1 IN IP4 0.0.0.0,2026-12-24T17:51:12Z
+1.24.231.79,554,rtsp://1.24.231.79:554/stream1,camera,CN,,,,200,1,0,H264,,rtsp://1.24.231.79:554/stream1/track1,"Session streamed by ""TP-LINK RTSP Server""",- 33239026 1 IN IP4 192.168.0.60,2026-12-24T17:51:12Z
+1.4.212.151,554,rtsp://1.4.212.151:554,camera,TH,,,,200,1,0,H264,,rtsp://1.4.212.151:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.23.20,2026-12-24T17:51:12Z
+1.4.212.152,554,rtsp://1.4.212.152:554,camera,TH,,,,200,1,0,H264,,rtsp://1.4.212.152:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.18.20,2026-12-24T17:51:12Z
+1.4.215.140,554,rtsp://1.4.215.140:554,camera,TH,,,,200,1,0,H264,,rtsp://1.4.215.140:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.10.20,2026-12-24T17:51:12Z
+1.4.220.30,554,rtsp://1.4.220.30:554,camera,TH,,,,200,1,0,H264,,rtsp://1.4.220.30:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.58.20,2026-12-24T17:51:12Z
+1.4.220.31,554,rtsp://1.4.220.31:554,camera,TH,,,,200,1,0,H264,,rtsp://1.4.220.31:554/video,LIVE VIEW,- 0 0 IN IP4 192.168.59.20,2026-12-24T17:51:12Z
+1.6.23.9,554,rtsp://1.6.23.9:554,camera,IN,,,,200,1,1,MP4V-ES; mpeg4-generic,,rtsp://1.6.23.9:554/streamid=0; rtsp://1.6.23.9:554/streamid=1,,,2026-12-24T17:51:12Z
+1.6.8.18,554,rtsp://1.6.8.18:554,camera,IN,,ACTi,,200,1,1,MP4V-ES; mpeg4-generic,,rtsp://1.6.8.18:554/streamid=0; rtsp://1.6.8.18:554/streamid=1,,,2026-12-24T17:51:12Z
+1.9.120.253,554,rtsp://1.9.120.253:554,camera,MY,Kajang,,,200,1,1,H264; PCMU; vnd.onvif.metadata,,rtsp://1.9.120.253:554/track1; rtsp://1.9.120.253:554/track2; rtsp://1.9.120.253:554/track3,RTSP/RTP stream from IPNC,- 1795876773207075 1 IN IP4 192.168.1.121,2026-12-24T17:51:12Z
+1.9.246.152,554,rtsp://1.9.246.152:554/cam/realmonitor?channel=1&subtype=0,unknown,MY,Kampung Baru Balakong,,,200,1,0,H264,,rtsp://1.9.246.152:554/cam/realmonitor?channel=1&subtype=0/trackID=0,RTSP SESSION,- 205055397 1 IN IP4 0.0.0.0,2026-12-24T17:51:12Z
+1.9.44.125,554,rtsp://1.9.44.125:554,camera,MY,Kuala Lumpur,,,200,1,0,H264; vnd.onvif.metadata,,rtsp://1.9.44.125:554/track1; rtsp://1.9.44.125:554/track2,RTSP/RTP stream from IPNC,- 1793349103171342 1 IN IP4 192.168.1.121,2026-12-24T17:51:12Z
