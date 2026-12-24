@@ -1,0 +1,12 @@
+--- a/server/entity/MediaRequest.ts
++++ b/server/entity/MediaRequest.ts
+@@ -94,7 +94,8 @@
+ 
+     if (
+       requestBody.userId &&
+-      !requestUser.hasPermission([
++      requestBody.userId !== user.id &&
++      !user.hasPermission([
+         Permission.MANAGE_USERS,
+         Permission.MANAGE_REQUESTS,
+       ])

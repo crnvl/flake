@@ -1,7 +1,15 @@
-{ config, pkgs, mkProxyHost, ... }:
+{ config, lib, pkgs, mkProxyHost, ... }:
 
 let
   configDir = config.services.seerr.configDir;
+
+  # Patch seerr to allow users to include their own userId in the POST body
+  # without MANAGE_USERS/MANAGE_REQUESTS. The JellyfinEnhanced plugin uses
+  # X-Api-User impersonation and echoes userId in the body; without this,
+  # impersonated users (who lack manage permissions) get a spurious 403.
+  patchedSeerr = pkgs.seerr.overrideAttrs (old: {
+    patches = (old.patches or []) ++ [ ./patches/seerr-allow-self-userid.patch ];
+  });
 
   # Ensure trustProxy is on before every start. Without it Express ignores
   # X-Forwarded-Proto from nginx and treats itself as plain HTTP, which breaks
@@ -22,6 +30,7 @@ in
   services.seerr = {
     enable = true;
     openFirewall = false;
+    package = patchedSeerr;
   };
 
   # Run with + (root) so it can write to the DynamicUser-owned state dir.
