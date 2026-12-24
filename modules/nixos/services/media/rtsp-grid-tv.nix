@@ -153,6 +153,8 @@ in
   users.users.rtsp-tv = {
     isSystemUser = true;
     group = "rtsp-tv";
+    # OpenSSH resolves ~/.ssh from the passwd home directory, not $HOME.
+    home = stateDir;
   };
   users.groups.rtsp-tv = { };
 
