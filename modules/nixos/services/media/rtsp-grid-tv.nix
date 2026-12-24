@@ -29,11 +29,11 @@ let
   # looks up probe_rtsp_streams.py and verify_rtsp_playback.py next to itself.
   scripts = pkgs.runCommand "rtsp-grid-tv-scripts" { } ''
     mkdir -p $out
-    cp ${here + "/rtsp_grid_tv.py"} $out/
-    cp ${here + "/update_rtsp_findings.py"} $out/
-    cp ${here + "/probe_rtsp_streams.py"} $out/
-    cp ${here + "/verify_rtsp_playback.py"} $out/
-    cp ${here + "/play_rtsp_in_vlc.py"} $out/
+    cp ${here + "/rtsp_grid_tv.py"} $out/rtsp_grid_tv.py
+    cp ${here + "/update_rtsp_findings.py"} $out/update_rtsp_findings.py
+    cp ${here + "/probe_rtsp_streams.py"} $out/probe_rtsp_streams.py
+    cp ${here + "/verify_rtsp_playback.py"} $out/verify_rtsp_playback.py
+    cp ${here + "/play_rtsp_in_vlc.py"} $out/play_rtsp_in_vlc.py
     chmod +x $out/*.py
   '';
 
