@@ -47,6 +47,7 @@ let
       "infer-deploy-key"
       "slots-deploy-key"
       "slots-discord-webhook"
+      "slots-40c3-signup-code"
       "unuo-deploy-key"
       "vaultwarden-borg-passphrase"
       "nextcloud-admin-password"

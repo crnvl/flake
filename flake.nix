@@ -63,6 +63,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # The same repo's 40c3 branch: the congress's own copy of slots, with
+    # accounts of its own (40c3.slots.shimme.rs), beside the main one.
+    slots-40c3 = {
+      url = "git+ssh://git@git-gay-slots/67/gambling?ref=40c3";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Live group map for Congress (d3nav.shimme.rs).
     d3nav = {
       url = "git+https://git.gay/67/d3nav";
@@ -134,6 +141,7 @@
             inputs.unuo-dark.nixosModules.dark
             inputs.infer.nixosModules.default
             inputs.slots.nixosModules.default
+            inputs.slots-40c3.nixosModules.congress
             inputs.d3nav.nixosModules.default
             ./hosts/${hostname}
             ./modules/nixos/common.nix

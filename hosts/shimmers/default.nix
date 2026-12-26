@@ -52,6 +52,7 @@
     ../../modules/nixos/services/katzentempel.nix
     ../../modules/nixos/services/infer.nix
     ../../modules/nixos/services/slots.nix
+    ../../modules/nixos/services/slots-40c3.nix
     ../../modules/nixos/services/d3nav.nix
     ../../modules/nixos/services/fdroid.nix
   ];

@@ -519,6 +519,7 @@
         "nixpkgs-aurral": "nixpkgs-aurral",
         "proxyagain": "proxyagain",
         "slots": "slots",
+        "slots-40c3": "slots-40c3",
         "unuo": "unuo",
         "unuo-dark": "unuo-dark",
         "vpn-confinement": "vpn-confinement"
@@ -599,6 +600,27 @@
         "url": "ssh://git@git-gay-slots/67/gambling"
       },
       "original": {
+        "type": "git",
+        "url": "ssh://git@git-gay-slots/67/gambling"
+      }
+    },
+    "slots-40c3": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798251057,
+        "narHash": "sha256-Q969yNRNQ7Scei/hsMF9DZXpVNg2rh+DkYUuL9RG74M=",
+        "ref": "40c3",
+        "rev": "48fe591a4e03b41704483cf8223ce2ea3ff3191f",
+        "revCount": 101,
+        "type": "git",
+        "url": "ssh://git@git-gay-slots/67/gambling"
+      },
+      "original": {
+        "ref": "40c3",
         "type": "git",
         "url": "ssh://git@git-gay-slots/67/gambling"
       }
