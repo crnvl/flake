@@ -11,7 +11,8 @@
   services.slots-40c3 = {
     enable = true;
     domain = "40c3.slots.shimme.rs";
-    listenAddr = "127.0.0.1:3086";
+    # 3085 is slots, 3086 d3nav.
+    listenAddr = "127.0.0.1:3087";
     siteName = "Slots at 40C3";
     # Read via LoadCredential (as root).
     signupCodeFile = config.age.secrets.slots-40c3-signup-code.path;
@@ -22,7 +23,7 @@
   };
 
   services.nginx.virtualHosts."40c3.slots.shimme.rs" = mkProxyHost {
-    port = 3086;
+    port = 3087;
     websockets = false;
   };
 }
