@@ -54,6 +54,7 @@ let
       "maddy-rxby-password"
       "wireguard-webcam-key"
       "d3nav-key"
+      "d3nav-upstream-login"
     ];
 
   };
