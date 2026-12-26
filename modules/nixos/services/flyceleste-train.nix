@@ -20,7 +20,9 @@ in
 {
   systemd.services.flyceleste-train = {
     description = "flyceleste trainer (fruit-fly connectome learns Celeste)";
-    wantedBy = [ "multi-user.target" ];
+    # not started at boot (2026-12-26: training paused, the TV keeps playing
+    # the learned layers); resume with 
+    # or put wantedBy = [ "multi-user.target" ] back
     after = [ "network.target" ];
     unitConfig.ConditionPathExists = "${dir}/train.args";
 
